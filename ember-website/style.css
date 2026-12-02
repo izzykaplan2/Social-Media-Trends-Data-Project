@@ -171,6 +171,7 @@ nav {
     z-index: -1;
     inset: 0 0 42px;
     background: linear-gradient(180deg, #0505052b, #0505051a 45%, #05050580), url('assets/theater.png') center / cover no-repeat;
+    opacity: .45;
 }
 
 .eyebrow {
@@ -734,7 +735,91 @@ td.nowrap, th.nowrap {
     display: none;
 }
 
-/* Home spiral: top 6 trailers wind up a film-strip spine, then settle into a grid (spiral.js) */
+/* ---------- Home page (spiral.js), following Bua's sketch ---------- */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* 1. Loading screen: popcorn bucket fills up */
+.loader {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 18px;
+    background: #050505;
+    transition: opacity .5s ease, visibility .5s;
+}
+
+.loader.is-done {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.loader-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ff6a2b;
+    font: 700 28px 'Hubot Sans', 'Arial Narrow', sans-serif;
+    font-stretch: 75%;
+    text-transform: uppercase;
+}
+
+.bucket {
+    width: 120px;
+    height: 150px;
+    overflow: visible;
+}
+
+.bucket .kernels circle {
+    fill: oklch(0.93 0.06 85);
+}
+
+.bucket-inside {
+    fill: oklch(0.6 0.2 40);
+}
+
+.bucket-outline, .bucket-stripes {
+    fill: none;
+    stroke: rgb(244 241 236 / 0.7);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.loader-pct {
+    color: #bdb5af;
+    font: 600 14px 'Science Gothic', sans-serif;
+    letter-spacing: .15em;
+}
+
+/* 2. Hero: dimmed theater + flame wash rising into the next section */
+.flame-wash {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    z-index: -1;
+    width: 100%;
+    height: 70%;
+    pointer-events: none;
+    opacity: .25;
+    transform: translateY(60%);
+}
+
+.flame-wash path {
+    fill: oklch(0.55 0.2 35 / 0.55);
+    filter: blur(6px);
+}
+
+/* Spiral stage */
 .spiral {
     position: relative;
     height: 440vh;
@@ -747,6 +832,30 @@ td.nowrap, th.nowrap {
     overflow: hidden;
     perspective: 1400px;
     background: radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
+}
+
+/* Warm glows sit behind the cards so the glass has something to show through */
+.glow-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    pointer-events: none;
+}
+
+.glow-a {
+    width: 42vw;
+    height: 42vw;
+    left: 8%;
+    top: 28%;
+    background: oklch(0.55 0.19 40 / 0.45);
+}
+
+.glow-b {
+    width: 34vw;
+    height: 34vw;
+    right: 6%;
+    top: 46%;
+    background: oklch(0.6 0.13 240 / 0.35);
 }
 
 .spine {
@@ -771,48 +880,146 @@ td.nowrap, th.nowrap {
 
 .spiral-head {
     position: absolute;
-    top: 48px;
+    top: 40px;
     inset-inline: 0;
     z-index: 200;
+    padding-inline: 20px;
     text-align: center;
-    pointer-events: none;
+}
+
+.spiral-head h2 {
+    font-size: clamp(32px, 4.4vw, 52px);
 }
 
 .spiral-intro {
-    padding-inline: 20px;
-    font: 700 clamp(26px, 4.6vw, 56px)/1.05 'Hubot Sans', 'Arial Narrow', sans-serif;
-    font-stretch: 75%;
-    text-transform: uppercase;
-}
-
-.spiral-intro small {
-    display: block;
-    margin-top: 8px;
+    margin-top: 6px;
     color: #ff6a2b;
     font: 600 13px 'Science Gothic', sans-serif;
-    letter-spacing: .2em;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    pointer-events: none;
 }
 
 .spiral-grid-title {
     position: absolute;
-    top: 0;
-    inset-inline: 0;
+    top: 64px;
+    inset-inline: 20px;
     opacity: 0;
-    padding-inline: 16px;
+    visibility: hidden;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
 }
 
-.spiral-grid-title h2 {
-    text-transform: uppercase;
+.grid-search {
+    display: flex;
+    width: min(560px, 100%);
+    gap: 8px;
+}
+
+.grid-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.08);
+    color: #f4f1ec;
+}
+
+.grid-search input::placeholder {
+    color: #bdb5af;
+}
+
+.grid-search button {
+    min-height: 46px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: #ff6a2b;
+    color: #050505;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.grid-search button:hover {
+    background: #ff8650;
+}
+
+.sort-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.sort-chips button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.04);
+    color: #d9d1cb;
+    font: 400 13px 'Science Gothic', sans-serif;
+    cursor: pointer;
+}
+
+.sort-chips button:hover {
+    border-color: rgb(255 106 43 / 0.7);
+    color: #f4f1ec;
+}
+
+.sort-chips button[aria-pressed='true'] {
+    border-color: #ff6a2b;
+    background: rgb(255 106 43 / 0.16);
+    color: #f4f1ec;
+}
+
+.spiral-grid-title .section-note {
+    font-size: 13px;
 }
 
 .spiral.is-sample .spiral-grid-title .section-note {
     color: #ffad79;
 }
 
-/* Glass cards: dark tinted glass, thin alpha border. Kept high-contrast for the text. */
+.next-link {
+    position: absolute;
+    right: 32px;
+    bottom: 20px;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: #f4f1ec;
+    font: 600 16px 'Science Gothic', sans-serif;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s;
+}
+
+.next-link span {
+    color: #ff6a2b;
+    font-size: 22px;
+    transition: transform .2s;
+}
+
+.next-link:hover span {
+    transform: translateX(4px);
+}
+
+.spiral.is-grid .next-link {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Glass trailer cards */
 .glass-card {
-    --r: 16px;
-    --pad: 6px;
+    --r: 18px;
+    --pad: 7px;
     position: absolute;
     top: 0;
     left: 0;
@@ -820,13 +1027,16 @@ td.nowrap, th.nowrap {
     flex-direction: column;
     padding: var(--pad);
     border-radius: var(--r);
-    overflow: hidden;
     will-change: transform, opacity;
-    background: rgb(20 20 24 / 0.62);
-    border: 1px solid rgb(255 255 255 / 0.16);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    backdrop-filter: blur(14px) saturate(1.2);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    background: linear-gradient(160deg in oklch, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04) 55%, rgb(255 255 255 / 0.07));
+    border: 1px solid rgb(255 255 255 / 0.24);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+}
+
+.spiral.is-grid .glass-card {
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1);
 }
 
 .glass-thumb {
@@ -835,7 +1045,7 @@ td.nowrap, th.nowrap {
     aspect-ratio: 16 / 9;
     border-radius: calc(var(--r) - var(--pad));
     overflow: hidden;
-    background: linear-gradient(135deg in oklch, oklch(0.3 0.08 45), oklch(0.25 0.06 250));
+    background: linear-gradient(135deg in oklch, oklch(0.32 0.09 40), oklch(0.26 0.07 250));
 }
 
 .glass-thumb img {
@@ -845,14 +1055,32 @@ td.nowrap, th.nowrap {
     display: block;
 }
 
-.glass-rank {
+.pop-rank {
     position: absolute;
-    top: 8px;
-    left: 8px;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: rgb(0 0 0 / 0.7);
-    font: 600 13px 'Science Gothic', sans-serif;
+    top: -24px;
+    left: -26px;
+    z-index: 2;
+    width: 68px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+}
+
+.pop-rank svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: oklch(0.95 0.05 85);
+    stroke: oklch(0.6 0.2 40);
+    stroke-width: 2.5;
+}
+
+.pop-rank span {
+    position: relative;
+    margin-top: 4px;
+    color: #1a0d06;
+    font: 700 24px 'Hubot Sans', 'Arial Narrow', sans-serif;
 }
 
 .glass-info {
@@ -866,25 +1094,27 @@ td.nowrap, th.nowrap {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 }
 
 .glass-stats {
     display: flex;
     gap: 12px;
     margin-top: 6px;
-    color: #c9c1bb;
+    color: #e0d8d2;
     font-size: 12px;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 }
 
 .glass-stats strong {
-    color: #f4f1ec;
+    color: #fff;
 }
 
 .glass-bar {
     height: 5px;
     margin-top: 8px;
     border-radius: 99px;
-    background: rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.14);
     overflow: hidden;
 }
 
@@ -898,9 +1128,15 @@ td.nowrap, th.nowrap {
     .glass-card { --r: 12px; --pad: 4px; }
     .glass-info h3 { font-size: 12px; }
     .glass-stats { flex-direction: column; gap: 0; font-size: 11px; }
+    .pop-rank { width: 40px; height: 36px; top: -14px; left: -10px; }
+    .pop-rank span { font-size: 15px; }
+    .next-link { right: 16px; bottom: 10px; }
+    .spiral-grid-title { top: 56px; gap: 10px; }
+    .sort-chips button { min-height: 32px; padding: 0 10px; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .spiral.is-grid .glass-card { transition: none; }
     .spiral { height: auto; }
     .spiral-stage { position: relative; }
 }

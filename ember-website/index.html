@@ -8,6 +8,25 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-brand"><img src="assets/flame.svg" alt="">Ember</div>
+    <svg class="bucket" viewBox="0 0 120 150" aria-hidden="true">
+      <defs>
+        <clipPath id="bucket-clip"><path d="M14 46 L106 46 L94 146 L26 146 Z"/></clipPath>
+        <clipPath id="fill-clip"><rect id="fill-rect" x="0" y="150" width="120" height="150"/></clipPath>
+      </defs>
+      <g clip-path="url(#fill-clip)">
+        <g class="kernels">
+          <circle cx="30" cy="40" r="13"/><circle cx="50" cy="30" r="15"/><circle cx="72" cy="31" r="14"/><circle cx="92" cy="40" r="13"/>
+          <circle cx="40" cy="20" r="11"/><circle cx="63" cy="15" r="12"/><circle cx="83" cy="22" r="10"/>
+        </g>
+        <rect x="14" y="46" width="92" height="100" class="bucket-inside" clip-path="url(#bucket-clip)"/>
+      </g>
+      <path class="bucket-outline" d="M14 46 L106 46 L94 146 L26 146 Z"/>
+      <path class="bucket-stripes" d="M37 46 L42 146 M60 46 L60 146 M83 46 L78 146"/>
+    </svg>
+    <p class="loader-pct"><span id="loader-pct">0</span>%</p>
+  </div>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="site">
     <img class="glow glow-upper" src="assets/upper-glow.svg" alt="" aria-hidden="true">
@@ -29,19 +48,36 @@
           <p class="eyebrow">YouTube movie trailer analytics</p>
           <h1 id="hero-title">See what’s heating up</h1>
         </div>
+        <svg class="flame-wash" id="flame-wash" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 320 L0 210 C60 170 90 120 140 150 C190 180 200 90 260 70 C320 50 300 160 370 140 C440 120 430 40 500 30 C570 20 560 130 630 120 C700 110 690 60 760 50 C830 40 820 150 900 130 C980 110 960 20 1040 10 C1120 0 1100 120 1180 110 C1260 100 1250 60 1320 70 C1390 80 1400 160 1440 150 L1440 320 Z"/>
+        </svg>
         <p class="hero-description">Track how trailer length, genre, and audience engagement shape a movie’s buzz before it opens.</p>
       </section>
 
       <section class="spiral" id="spiral" aria-labelledby="trending-title">
         <div class="spiral-stage" id="spiral-stage">
           <div class="spine" aria-hidden="true"></div>
+          <div class="glow-blob glow-a" aria-hidden="true"></div>
+          <div class="glow-blob glow-b" aria-hidden="true"></div>
           <div class="spiral-head">
-            <p id="spiral-intro" class="spiral-intro" aria-hidden="true">6 trailers, ranked by engagement<small>Keep scrolling</small></p>
+            <h2 id="trending-title">What’s trending?</h2>
+            <p id="spiral-intro" class="spiral-intro" aria-hidden="true">Top 6 by engagement · keep scrolling</p>
             <div id="spiral-grid-title" class="spiral-grid-title">
-              <h2 id="trending-title">Top 6 trending trailers</h2>
+              <form class="grid-search" id="grid-search" role="search">
+                <label class="visually-hidden" for="grid-query">Search a trailer</label>
+                <input id="grid-query" type="search" placeholder="Search a trailer">
+                <button type="submit">Search</button>
+              </form>
+              <div class="sort-chips" role="group" aria-label="Rank the top 6 by">
+                <button type="button" data-sort="eng" aria-pressed="true">Engagement</button>
+                <button type="button" data-sort="views" aria-pressed="false">Views</button>
+                <button type="button" data-sort="likes" aria-pressed="false">Likes</button>
+                <button type="button" data-sort="comments" aria-pressed="false">Comments</button>
+              </div>
               <p id="spiral-source" class="section-note">Loading trailers…</p>
             </div>
           </div>
+          <a class="next-link" id="next-link" href="analytics.html">Next <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
