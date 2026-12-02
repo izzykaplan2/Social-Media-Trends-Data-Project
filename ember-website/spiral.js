@@ -145,7 +145,9 @@
     const cols = narrow ? 2 : 3;
     const nrows = Math.ceil(N / cols);
     const gap = narrow ? 14 : 24;
-    const headRoom = narrow ? 230 : 250;      // heading, search bar, chips
+    const headerH = document.querySelector('.site-header')?.offsetHeight || 0;   // glass nav floats over the stage
+    document.documentElement.style.setProperty('--header-h', headerH + 'px');
+    const headRoom = (narrow ? 272 : 250) + headerH - 16;      // nav, heading, search bar, chips
     const footRoom = narrow ? 56 : 64;        // Next arrow
     const infoH = narrow ? 76 : 84;
     const cardW = Math.min(300, (W * 0.9 - gap * (cols - 1)) / cols,
