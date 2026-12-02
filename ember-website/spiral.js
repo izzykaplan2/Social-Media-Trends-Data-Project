@@ -148,7 +148,7 @@
     const headerH = document.querySelector('.site-header')?.offsetHeight || 0;   // glass nav floats over the stage
     document.documentElement.style.setProperty('--header-h', headerH + 'px');
     const headRoom = (narrow ? 272 : 250) + headerH - 16;      // nav, heading, search bar, chips
-    const footRoom = narrow ? 56 : 64;        // Next arrow
+    const footRoom = narrow ? 72 : 76;        // Next arrow
     const infoH = narrow ? 76 : 84;
     const cardW = Math.min(300, (W * 0.9 - gap * (cols - 1)) / cols,
       ((H - headRoom - footRoom - gap * (nrows - 1)) / nrows - infoH) / 0.5625);
