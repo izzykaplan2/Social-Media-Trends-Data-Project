@@ -33,16 +33,16 @@
   // ---------- 1. Loading screen: popcorn falls into a 3D striped box ----------
   const loader = $('loader'), pctText = $('loader-pct');
   const SVGNS = 'http://www.w3.org/2000/svg';
-  const KERNEL = 'M-6 2c-3-1-3-5 0-6 0-3 4-5 6-3 2-3 6-2 6 1 3 0 4 4 2 6 1 3-2 5-4 4-2 2-5 2-6 0-3 1-5-1-4-2z';
   let shown = 0, target = 0, loaded = false;
   const started = performance.now();
   const MIN_MS = 2200, MAX_MS = 3600;   // long enough to watch a few kernels land, never longer than ~3.6s
   function setTarget(p) { target = Math.max(target, p); }
 
   function kernel(x, y, scale, rot) {
-    const k = document.createElementNS(SVGNS, 'path');
-    k.setAttribute('d', KERNEL);
+    // A group so each kernel can be one of the real-popcorn shapes from popbox.js.
+    const k = document.createElementNS(SVGNS, 'g');
     k.setAttribute('class', 'pop-kernel');
+    k.innerHTML = window.emberKernel(Math.floor(Math.random() * 5));
     k.setAttribute('transform', `translate(${x} ${y}) rotate(${rot}) scale(${scale})`);
     return k;
   }
@@ -68,11 +68,11 @@
   function spawnDrop(now) {
     // A narrow column pouring from above the screen, like a stream into the box.
     const x = 110 + (Math.random() - 0.5) * 16;
-    const size = 0.8 + Math.random() * 0.9;
+    const size = 0.7 + Math.random() * 0.6;
     const el = kernel(x, FALL_FROM, size, 0);
     fall.append(el);
     const slot = slots[Math.min(landed + drops.length, slots.length - 1)];
-    drops.push({ el, x, size, slot, born: now, phase: Math.random() * 6, spin: (Math.random() - 0.5) * 400, dur: 700 + Math.random() * 300 });
+    drops.push({ el, x, size, slot, born: now, phase: Math.random() * 6, spin: (Math.random() - 0.5) * 720, dur: 700 + Math.random() * 300 });
   }
   let nextDrop = 0;
   const FALL_FROM = -260;   // starts well above the box, off the top of the panel

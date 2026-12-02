@@ -56,3 +56,31 @@ window.emberPopBox = function emberPopBox() {
   const shadow = `<path d="${sh}" fill="black" fill-opacity="0.45"/>`;
   return { back, front, shadow };
 };
+
+// Popped kernels: five shapes based on real popcorn photos. Puffy cream lobes with a soft
+// shadow side, a highlight, and golden hull bits peeking through.
+window.emberKernel = (function () {
+  const CREAM = '#FFF6E4', SHADE = '#EBD3A6', EDGE = '#D2AE6E', HULL = '#E0952B', HULL_DARK = '#B8701C';
+  const lobes = list => {
+    let s = '';
+    for (const [x, y, r] of list) s += `<circle cx="${x + 0.9}" cy="${y + 1.1}" r="${r}" fill="${SHADE}"/>`;
+    for (const [x, y, r] of list) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${CREAM}" stroke="${EDGE}" stroke-width="0.7"/>`;
+    for (const [x, y, r] of list) s += `<ellipse cx="${x - r * 0.35}" cy="${y - r * 0.4}" rx="${r * 0.35}" ry="${r * 0.22}" fill="#fff" opacity="0.85"/>`;
+    return s;
+  };
+  const hull = (x, y, rot, s = 1) =>
+    `<path d="M-2.6 0c0-2.4 1.6-3.6 2.8-3.4 1.6.3 2.6 1.9 2.2 3.6-.5 1.9-2.4 2.7-3.6 2.1-.9-.4-1.4-1.3-1.4-2.3z" transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" fill="${HULL}" stroke="${HULL_DARK}" stroke-width="0.6"/>`;
+  const SHAPES = [
+    // fluffy cloud
+    lobes([[-4, -2, 5], [3, -3, 5], [5, 3, 4], [-3, 4, 4.5], [1, 1, 4]]) + hull(-1, 1, 20),
+    // butterfly: two wings and a small top lobe
+    lobes([[-5, 1, 4.5], [5, 0, 5], [0, -4, 4], [1, 5, 3.5]]) + hull(0, 1, -30, 0.9),
+    // mushroom: one big round puff with bumps
+    lobes([[0, 1, 6.5], [-4, -4, 3], [1, -6, 3.2], [5, -3, 2.8]]),
+    // two lobes and a curly tail
+    lobes([[-3, 0, 5.5], [4, -1, 4.5], [6, 5, 2.6], [4, 8, 1.8]]) + hull(-3, 3, 60, 1.1),
+    // cracked open with golden cups showing
+    lobes([[-4, -3, 4.2], [4, -3, 4], [-3, 4, 3.8], [4, 4, 4.2]]) + hull(-3, 3, 10, 1.2) + hull(4, -2, -40, 1),
+  ];
+  return function (variant) { return SHAPES[variant % SHAPES.length]; };
+})();
