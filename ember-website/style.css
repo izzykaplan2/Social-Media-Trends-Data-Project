@@ -1153,3 +1153,11 @@ td.nowrap, th.nowrap {
     .spiral { height: auto; }
     .spiral-stage { position: relative; }
 }
+
+/* Phone list rows: thumbnail on the left, title and stats on the right */
+.spiral.is-list .rank-card { flex-direction: row; align-items: stretch; gap: 10px; }
+.spiral.is-list .rank-thumb { height: 100%; width: auto; aspect-ratio: 16 / 9; }
+.spiral.is-list .rank-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 6px 0 0; }
+.spiral.is-list .rank-info h3 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spiral.is-list .rank-stats { flex-direction: row; gap: 8px; font-size: 11px; }
+.spiral.is-list .pop-rank { width: 44px; height: 40px; }

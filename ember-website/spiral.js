@@ -213,9 +213,9 @@
     if (!N) return;
     const W = stage.clientWidth, H = stage.clientHeight;
     const narrow = W < 700;
-    const cols = narrow ? 2 : 3;
+    const cols = narrow ? 1 : 3;          // phones: one-column list, like YouTube search results
     const nrows = Math.ceil(N / cols);
-    const gap = narrow ? 14 : 24;
+    const gap = narrow ? 8 : 24;
     const headerH = document.querySelector('.site-header')?.offsetHeight || 0;   // sticky nav sits over the stage
     document.documentElement.style.setProperty('--header-h', headerH + 'px');
     const headRoom = (narrow ? 272 : 250) + headerH - 16;      // nav, heading, search bar, chips
@@ -223,7 +223,11 @@
     const infoH = narrow ? 76 : 84;
     const cardW = Math.min(300, (W * 0.9 - gap * (cols - 1)) / cols,
       ((H - headRoom - footRoom - gap * (nrows - 1)) / nrows - infoH) / 0.5625);
-    const cardH = cardW * 0.5625 + infoH;
+    let cardH = cardW * 0.5625 + infoH;
+    // Phones: wide list rows (thumbnail left, info right) sized to fit all six under the search bar.
+    const listW = W * 0.92, listH = Math.max(56, Math.min(100, (H - headRoom - footRoom - gap * (nrows - 1)) / nrows));
+    const asList = narrow;
+    if (asList) cardH = listH;
     const R = Math.min(W * 0.62, 900);
     const bigW = Math.min(W * 0.44, 520, W - 64), bigH = bigW * 0.5625 + infoH;
     const spin = ease(clamp(p / 0.6));
@@ -237,6 +241,7 @@
     gridTitle.style.visibility = tt > 0.05 ? 'visible' : 'hidden';
     const isGrid = tt > 0.98;
     wrap.classList.toggle('is-grid', isGrid);
+    wrap.classList.toggle('is-list', asList && tt > 0.5);
 
     cards.forEach((el, i) => {
       const rank = +el.dataset.rank;
@@ -255,7 +260,7 @@
       const x = lerp(xr, gx, tt), y = lerp(yr, gy, tt);
       const scale = lerp(sr, 1, tt), opacity = lerp(or, 1, tt);
       const ry = (1 - tt) * (-s * 30);
-      const w = lerp(bigW, cardW, tt), h = lerp(bigH, cardH, tt);
+      const w = lerp(bigW, asList ? listW : cardW, tt), h = lerp(bigH, cardH, tt);
       el.style.width = w + 'px';
       el.style.height = h + 'px';
       el.style.transform = `translate(${cx + x - w / 2}px, ${cy + y - h / 2}px) rotateY(${ry}deg) scale(${scale})`;
