@@ -39,21 +39,6 @@
   const MIN_MS = 2200, MAX_MS = 3600;   // long enough to watch a few kernels land, never longer than ~3.6s
   function setTarget(p) { target = Math.max(target, p); }
 
-  // Box geometry (isometric, slightly tapered): rim corners and base corners.
-  const rim = { l: [70, 110], f: [110, 128], r: [150, 110] };
-  const base = { l: [78, 186], f: [110, 202], r: [142, 186] };
-  const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-  function stripes(group, top0, top1, bot0, bot1, n) {
-    // Alternate red and white vertical stripes across one face.
-    for (let i = 0; i < n; i++) {
-      const a = i / n, b = (i + 1) / n;
-      const pts = [mix(top0, top1, a), mix(top0, top1, b), mix(bot0, bot1, b), mix(bot0, bot1, a)];
-      const poly = document.createElementNS(SVGNS, 'polygon');
-      poly.setAttribute('points', pts.map(p => p.join(',')).join(' '));
-      poly.setAttribute('class', i % 2 ? 'pop-white' : 'pop-red');
-      group.append(poly);
-    }
-  }
   function kernel(x, y, scale, rot) {
     const k = document.createElementNS(SVGNS, 'path');
     k.setAttribute('d', KERNEL);
@@ -66,8 +51,10 @@
   const drops = [], slots = [];
   let landed = 0;
   if (loader) {
-    stripes($('pop-left'), rim.l, rim.f, base.l, base.f, 7);
-    stripes($('pop-right'), rim.f, rim.r, base.f, base.r, 7);
+    const box = window.emberPopBox();
+    $('pop-shadow').innerHTML = box.shadow;
+    $('pop-back').innerHTML = box.back;
+    $('pop-front').innerHTML = box.front;
     // Pile slots, bottom row first: each falling kernel lands in the next slot and stays there,
     // so the mound builds up over the rim of the box.
     const rowsSpec = [[118, 64, 7], [110, 54, 6], [102, 42, 5], [94, 30, 4], [87, 18, 3], [81, 6, 2], [76, 0, 1]];
@@ -85,7 +72,7 @@
     const el = kernel(x, FALL_FROM, size, 0);
     fall.append(el);
     const slot = slots[Math.min(landed + drops.length, slots.length - 1)];
-    drops.push({ el, x, size, slot, born: now, spin: (Math.random() - 0.5) * 400, dur: 700 + Math.random() * 300 });
+    drops.push({ el, x, size, slot, born: now, phase: Math.random() * 6, spin: (Math.random() - 0.5) * 400, dur: 700 + Math.random() * 300 });
   }
   let nextDrop = 0;
   const FALL_FROM = -260;   // starts well above the box, off the top of the panel
@@ -110,10 +97,21 @@
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i], p = Math.min((now - d.born) / d.dur, 1);
       const [sx, sy] = d.slot;
-      const y = FALL_FROM + (sy - FALL_FROM) * p;      // steady pour, like the reference
-      const x = d.x + (sx - d.x) * Math.max(0, (p - 0.75) / 0.25);   // drifts onto its spot at the end
-      d.el.setAttribute('transform', `translate(${x} ${y}) rotate(${d.spin * p}) scale(${d.size})`);
-      if (p >= 1) { pile.append(d.el); drops.splice(i, 1); landed++; }   // it stays on the pile
+      if (p < 1) {
+        // Falling: a steady pour with a gentle side-to-side sway, drifting onto its spot at the end.
+        const y = FALL_FROM + (sy - FALL_FROM) * p;
+        const sway = Math.sin((now - d.born) / 90 + d.phase) * 2.5 * (1 - p);
+        const x = d.x + sway + (sx - d.x) * Math.max(0, (p - 0.75) / 0.25);
+        d.el.setAttribute('transform', `translate(${x} ${y}) rotate(${d.spin * p}) scale(${d.size})`);
+      } else {
+        // Landed: a small hop and squash, then it settles and stays on the pile.
+        if (!d.landedAt) { d.landedAt = now; pile.append(d.el); }
+        const q = Math.min((now - d.landedAt) / 320, 1);
+        const hop = -5 * Math.sin(Math.PI * q) * (1 - q);
+        const squash = 1 + 0.18 * Math.sin(Math.PI * Math.min(q * 2, 1)) * (1 - q);
+        d.el.setAttribute('transform', `translate(${sx} ${sy + hop}) rotate(${d.spin + 8 * Math.sin(q * 6) * (1 - q)}) scale(${d.size * squash} ${d.size / squash})`);
+        if (q >= 1) { drops.splice(i, 1); landed++; }
+      }
     }
     // Finish once loading is done and the pile is (nearly) built, or at the time limit.
     if ((loaded && t > MIN_MS && landed >= slots.length - 2) || t > MAX_MS) return finishLoader();

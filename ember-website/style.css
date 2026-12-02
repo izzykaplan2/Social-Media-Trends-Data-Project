@@ -812,22 +812,6 @@ td.nowrap, th.nowrap {
     overflow: visible;
 }
 
-.pop-red { fill: oklch(0.56 0.19 25); }
-.pop-white { fill: oklch(0.96 0.01 80); }
-
-/* The right face sits in shade, like the reference */
-.pop-face-right .pop-red { fill: oklch(0.47 0.17 25); }
-.pop-face-right .pop-white { fill: oklch(0.84 0.02 80); }
-
-.pop-inside { fill: oklch(0.3 0.09 25); }
-
-.pop-rim {
-    fill: none;
-    stroke: oklch(0.42 0.15 25);
-    stroke-width: 2;
-    stroke-linejoin: round;
-}
-
 .pop-kernel {
     fill: oklch(0.9 0.12 92);
     stroke: oklch(0.74 0.13 80);
@@ -835,9 +819,7 @@ td.nowrap, th.nowrap {
     stroke-linejoin: round;
 }
 
-.pop-shadow {
-    fill: rgb(0 0 0 / 0.45);
-}
+
 
 .loader-pct {
     color: #bdb5af;
