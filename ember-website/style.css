@@ -5,14 +5,13 @@ html {
     color-scheme: dark;
 }
 
-/* Glass: one recipe used across the site so every surface reads as the same material */
+/* Surfaces: solid, a step lighter than the page so depth shows on dark (no glass) */
 :root {
     --header-h: 72px;
-    --glass-fill: linear-gradient(160deg in oklch, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.05) 50%, rgb(255 255 255 / 0.09));
-    --glass-fill-soft: rgb(255 255 255 / 0.07);
-    --glass-border: rgb(255 255 255 / 0.26);
-    --glass-blur: blur(18px) saturate(1.5);
-    --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(255 255 255 / 0.08), 0 20px 50px rgb(0 0 0 / 0.35);
+    --surface: oklch(0.2 0.012 45);
+    --surface-raised: oklch(0.25 0.014 45);
+    --surface-border: rgb(255 255 255 / 0.1);
+    --surface-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
 *, *::before, *::after {
@@ -121,10 +120,8 @@ button, input {
     z-index: 50;
     height: auto;
     min-height: 72px;
-    background: rgb(5 5 5 / 0.45);
-    border-bottom: 1px solid rgb(255 255 255 / 0.12);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
+    background: #050505;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
     box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.04);
 }
 
@@ -861,30 +858,6 @@ td.nowrap, th.nowrap {
     background: radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
 }
 
-/* Warm glows sit behind the cards so the glass has something to show through */
-.glow-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(70px);
-    pointer-events: none;
-}
-
-.glow-a {
-    width: 42vw;
-    height: 42vw;
-    left: 8%;
-    top: 28%;
-    background: oklch(0.55 0.19 40 / 0.45);
-}
-
-.glow-b {
-    width: 34vw;
-    height: 34vw;
-    right: 6%;
-    top: 46%;
-    background: oklch(0.6 0.13 240 / 0.35);
-}
-
 .spine {
     position: absolute;
     inset: 0 auto 0 50%;
@@ -949,12 +922,10 @@ td.nowrap, th.nowrap {
     min-width: 0;
     min-height: 46px;
     padding: 0 16px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--surface-border);
     border-radius: 14px;
-    background: var(--glass-fill);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-edge);
+    background: var(--surface);
+    box-shadow: var(--surface-edge);
     color: #f4f1ec;
 }
 
@@ -987,11 +958,9 @@ td.nowrap, th.nowrap {
 .sort-chips button {
     min-height: 36px;
     padding: 0 14px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--surface-border);
     border-radius: 10px;
-    background: var(--glass-fill-soft);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
+    background: var(--surface);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
     color: #d9d1cb;
     font: 400 13px 'Science Gothic', sans-serif;
@@ -1027,12 +996,10 @@ td.nowrap, th.nowrap {
     gap: 10px;
     min-height: 48px;
     padding: 0 18px;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--surface-border);
     border-radius: 14px;
-    background: var(--glass-fill);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-edge);
+    background: var(--surface);
+    box-shadow: var(--surface-edge);
     color: #f4f1ec;
     font: 600 16px 'Science Gothic', sans-serif;
     text-decoration: none;
@@ -1056,8 +1023,8 @@ td.nowrap, th.nowrap {
     visibility: visible;
 }
 
-/* Glass trailer cards */
-.glass-card {
+/* Trailer cards: solid raised surface */
+.rank-card {
     --r: 20px;
     --pad: 8px;
     position: absolute;
@@ -1068,28 +1035,18 @@ td.nowrap, th.nowrap {
     padding: var(--pad);
     border-radius: var(--r);
     will-change: transform, opacity;
-    background: var(--glass-fill);
-    border: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-edge);
+    background: var(--surface-raised);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-edge);
 }
 
-/* Light catching the top edge of the glass */
-.glass-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(115deg, rgb(255 255 255 / 0.14), transparent 28%);
-}
 
-.spiral.is-grid .glass-card {
+
+.spiral.is-grid .rank-card {
     transition: transform .5s cubic-bezier(.2, .8, .2, 1);
 }
 
-.glass-thumb {
+.rank-thumb {
     position: relative;
     flex: none;
     aspect-ratio: 16 / 9;
@@ -1098,7 +1055,7 @@ td.nowrap, th.nowrap {
     background: linear-gradient(135deg in oklch, oklch(0.32 0.09 40), oklch(0.26 0.07 250));
 }
 
-.glass-thumb img {
+.rank-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -1133,12 +1090,12 @@ td.nowrap, th.nowrap {
     font: 700 24px 'Hubot Sans', 'Arial Narrow', sans-serif;
 }
 
-.glass-info {
+.rank-info {
     padding: 10px 6px 4px;
     min-width: 0;
 }
 
-.glass-info h3 {
+.rank-info h3 {
     font-size: 14px;
     line-height: 1.3;
     white-space: nowrap;
@@ -1147,7 +1104,7 @@ td.nowrap, th.nowrap {
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 }
 
-.glass-stats {
+.rank-stats {
     display: flex;
     gap: 12px;
     margin-top: 6px;
@@ -1156,11 +1113,11 @@ td.nowrap, th.nowrap {
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 }
 
-.glass-stats strong {
+.rank-stats strong {
     color: #fff;
 }
 
-.glass-bar {
+.rank-bar {
     height: 5px;
     margin-top: 8px;
     border-radius: 99px;
@@ -1168,16 +1125,16 @@ td.nowrap, th.nowrap {
     overflow: hidden;
 }
 
-.glass-bar span {
+.rank-bar span {
     display: block;
     height: 100%;
     background: linear-gradient(90deg in oklch, #4fb3ff, #ff6a2b);
 }
 
 @media (max-width: 700px) {
-    .glass-card { --r: 12px; --pad: 4px; }
-    .glass-info h3 { font-size: 12px; }
-    .glass-stats { flex-direction: column; gap: 0; font-size: 11px; }
+    .rank-card { --r: 12px; --pad: 4px; }
+    .rank-info h3 { font-size: 12px; }
+    .rank-stats { flex-direction: column; gap: 0; font-size: 11px; }
     .pop-rank { width: 40px; height: 36px; top: -14px; left: -10px; }
     .pop-rank span { font-size: 15px; }
     .next-link { right: 16px; bottom: 10px; }
@@ -1186,7 +1143,7 @@ td.nowrap, th.nowrap {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .spiral.is-grid .glass-card { transition: none; }
+    .spiral.is-grid .rank-card { transition: none; }
     .spiral { height: auto; }
     .spiral-stage { position: relative; }
 }

@@ -153,22 +153,22 @@
     cards.forEach(c => c.remove());
     cards = rows.map(t => {
       const el = document.createElement('article');
-      el.className = 'glass-card';
-      el.innerHTML = `<div class="pop-rank"></div><div class="glass-thumb"></div>
-        <div class="glass-info"><h3></h3>
-        <p class="glass-stats"><span><strong></strong> engagement</span><span><strong></strong> views</span></p>
-        <div class="glass-bar"><span></span></div></div>`;
+      el.className = 'rank-card';
+      el.innerHTML = `<div class="pop-rank"></div><div class="rank-thumb"></div>
+        <div class="rank-info"><h3></h3>
+        <p class="rank-stats"><span><strong></strong> engagement</span><span><strong></strong> views</span></p>
+        <div class="rank-bar"><span></span></div></div>`;
       if (t.video_id && /^[\w-]{6,20}$/.test(t.video_id)) {
         const img = document.createElement('img');
         img.src = 'https://i.ytimg.com/vi/' + t.video_id + '/hqdefault.jpg';
         img.alt = '';
-        el.querySelector('.glass-thumb').append(img);
+        el.querySelector('.rank-thumb').append(img);
       }
       el.querySelector('h3').textContent = t.title;   // database text stays plain text
-      const s = el.querySelectorAll('.glass-stats strong');
+      const s = el.querySelectorAll('.rank-stats strong');
       s[0].textContent = (t.eng * 100).toFixed(1) + '%';
       s[1].textContent = fmt(t.views);
-      el.querySelector('.glass-bar span').style.width = Math.round(t.eng / topEng * 100) + '%';
+      el.querySelector('.rank-bar span').style.width = Math.round(t.eng / topEng * 100) + '%';
       stage.append(el);
       return el;
     });
@@ -216,7 +216,7 @@
     const cols = narrow ? 2 : 3;
     const nrows = Math.ceil(N / cols);
     const gap = narrow ? 14 : 24;
-    const headerH = document.querySelector('.site-header')?.offsetHeight || 0;   // glass nav floats over the stage
+    const headerH = document.querySelector('.site-header')?.offsetHeight || 0;   // sticky nav sits over the stage
     document.documentElement.style.setProperty('--header-h', headerH + 'px');
     const headRoom = (narrow ? 272 : 250) + headerH - 16;      // nav, heading, search bar, chips
     const footRoom = narrow ? 72 : 76;        // Next arrow
