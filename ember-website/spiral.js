@@ -38,11 +38,18 @@
   const MIN_MS = 2200, MAX_MS = 3600;   // long enough to watch a few kernels land, never longer than ~3.6s
   function setTarget(p) { target = Math.max(target, p); }
 
+  // Bua's popcorn artwork: 12 pieces in assets/popcorn, cut from her sheet.
+  const POPCORN = Array.from({ length: 12 }, (_, i) => `assets/popcorn/kernel-${String(i + 1).padStart(2, '0')}.png`);
+  POPCORN.forEach(src => { const im = new Image(); im.src = src; });   // warm the cache before they start falling
   function kernel(x, y, scale, rot) {
-    // A group so each kernel can be one of the real-popcorn shapes from popbox.js.
     const k = document.createElementNS(SVGNS, 'g');
     k.setAttribute('class', 'pop-kernel');
-    k.innerHTML = window.emberKernel(Math.floor(Math.random() * 5));
+    const img = document.createElementNS(SVGNS, 'image');
+    img.setAttribute('href', POPCORN[Math.floor(Math.random() * POPCORN.length)]);
+    img.setAttribute('x', -11); img.setAttribute('y', -10);
+    img.setAttribute('width', 22); img.setAttribute('height', 20);
+    img.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    k.append(img);
     k.setAttribute('transform', `translate(${x} ${y}) rotate(${rot}) scale(${scale})`);
     return k;
   }
@@ -132,7 +139,8 @@
   let rows = [], cards = [], sortKey = 'eng', order = [];
 
   function popcornBadge(n) {
-    return `<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M14 46c-8 0-12-7-9-13-6-4-4-14 4-15 0-8 9-12 15-7 4-7 15-7 19 0 6-5 15-1 15 7 8 1 10 11 4 15 3 6-1 13-9 13z"/></svg><span>${n}</span>`;
+    // Each rank gets its own piece of popcorn from the artwork, with the number on top.
+    return `<img src="assets/popcorn/kernel-${String(n).padStart(2, '0')}.png" alt=""><span>${n}</span>`;
   }
 
   function build(data, isSample) {
