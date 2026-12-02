@@ -775,22 +775,14 @@ td.nowrap, th.nowrap {
     place-content: center;
     justify-items: center;
     gap: 18px;
-    background: radial-gradient(40% 40% at 50% 55%, oklch(0.45 0.16 40 / 0.55), #050505 70%);
+    background: radial-gradient(45% 45% at 50% 60%, oklch(0.24 0.07 40), #050505 75%);
     transition: opacity .5s ease, visibility .5s;
 }
 
 .loader-panel {
-    --r: 28px;
     display: grid;
     justify-items: center;
-    gap: 18px;
-    padding: 36px 48px 28px;
-    border-radius: var(--r);
-    background: var(--glass-fill);
-    border: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-edge);
+    gap: 14px;
 }
 
 .loader.is-done {
@@ -799,6 +791,9 @@ td.nowrap, th.nowrap {
 }
 
 .loader-brand {
+    position: absolute;
+    top: 24px;
+    left: 30px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -808,25 +803,44 @@ td.nowrap, th.nowrap {
     text-transform: uppercase;
 }
 
-.bucket {
-    width: 120px;
-    height: 150px;
+/* 3D popcorn box: red and white stripes, falling kernels, long shadow */
+.pop-box {
+    width: min(320px, 70vw);
+    height: auto;
+    aspect-ratio: 1;
+    margin-top: 22vh;
     overflow: visible;
 }
 
-.bucket .kernels circle {
-    fill: oklch(0.93 0.06 85);
-}
+.pop-red { fill: oklch(0.56 0.19 25); }
+.pop-white { fill: oklch(0.96 0.01 80); }
 
-.bucket-inside {
-    fill: oklch(0.6 0.2 40);
-}
+/* The right face sits in shade, like the reference */
+.pop-face-right .pop-red { fill: oklch(0.47 0.17 25); }
+.pop-face-right .pop-white { fill: oklch(0.84 0.02 80); }
 
-.bucket-outline, .bucket-stripes {
+.pop-inside { fill: oklch(0.3 0.09 25); }
+
+.pop-rim {
     fill: none;
-    stroke: rgb(244 241 236 / 0.7);
-    stroke-width: 2.5;
+    stroke: oklch(0.42 0.15 25);
+    stroke-width: 2;
     stroke-linejoin: round;
+}
+
+.pop-kernel {
+    fill: oklch(0.9 0.12 92);
+    stroke: oklch(0.74 0.13 80);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+
+.pop-pile {
+    transform: translateY(24px);
+}
+
+.pop-shadow {
+    fill: rgb(0 0 0 / 0.45);
 }
 
 .loader-pct {

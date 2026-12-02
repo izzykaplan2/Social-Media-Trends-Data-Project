@@ -30,27 +30,83 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
 
-  // ---------- 1. Loading screen ----------
-  const loader = $('loader'), fillRect = $('fill-rect'), pctText = $('loader-pct');
+  // ---------- 1. Loading screen: popcorn falls into a 3D striped box ----------
+  const loader = $('loader'), pctText = $('loader-pct');
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const KERNEL = 'M-6 2c-3-1-3-5 0-6 0-3 4-5 6-3 2-3 6-2 6 1 3 0 4 4 2 6 1 3-2 5-4 4-2 2-5 2-6 0-3 1-5-1-4-2z';
   let shown = 0, target = 0, loaded = false;
   const started = performance.now();
+  const MIN_MS = 2200, MAX_MS = 3600;   // long enough to watch a few kernels land, never longer than ~3.6s
   function setTarget(p) { target = Math.max(target, p); }
-  // Time-based so it can't stall: fills over ~1.4s, holds near the top until data is in, max 3s.
+
+  // Box geometry (isometric, slightly tapered): rim corners and base corners.
+  const rim = { l: [70, 110], f: [110, 128], r: [150, 110] };
+  const base = { l: [78, 186], f: [110, 202], r: [142, 186] };
+  const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  function stripes(group, top0, top1, bot0, bot1, n) {
+    // Alternate red and white vertical stripes across one face.
+    for (let i = 0; i < n; i++) {
+      const a = i / n, b = (i + 1) / n;
+      const pts = [mix(top0, top1, a), mix(top0, top1, b), mix(bot0, bot1, b), mix(bot0, bot1, a)];
+      const poly = document.createElementNS(SVGNS, 'polygon');
+      poly.setAttribute('points', pts.map(p => p.join(',')).join(' '));
+      poly.setAttribute('class', i % 2 ? 'pop-white' : 'pop-red');
+      group.append(poly);
+    }
+  }
+  function kernel(x, y, scale, rot) {
+    const k = document.createElementNS(SVGNS, 'path');
+    k.setAttribute('d', KERNEL);
+    k.setAttribute('class', 'pop-kernel');
+    k.setAttribute('transform', `translate(${x} ${y}) rotate(${rot}) scale(${scale})`);
+    return k;
+  }
+
+  const pile = $('pop-pile'), fall = $('pop-fall');
+  const drops = [];
+  if (loader) {
+    stripes($('pop-left'), rim.l, rim.f, base.l, base.f, 7);
+    stripes($('pop-right'), rim.f, rim.r, base.f, base.r, 7);
+    // A heap of kernels sitting in the box; it starts hidden below the rim.
+    const heap = [[-26, 4], [-14, -2], [0, -6], [14, -2], [26, 4], [-20, 10], [-6, 6], [8, 6], [20, 10], [-8, -12], [6, -14], [-1, -22]];
+    heap.forEach(([dx, dy], i) => pile.append(kernel(110 + dx, 112 + dy, 1.35, i * 47)));
+  }
+  function spawnDrop(now) {
+    // A narrow column pouring from above the screen, like a stream into the box.
+    const x = 110 + (Math.random() - 0.5) * 16;
+    const size = 0.8 + Math.random() * 0.9;
+    const el = kernel(x, FALL_FROM, size, 0);
+    fall.append(el);
+    drops.push({ el, x, size, born: now, spin: (Math.random() - 0.5) * 400, dur: 700 + Math.random() * 300 });
+  }
+  let nextDrop = 0;
+  const FALL_FROM = -260;   // starts well above the box, off the top of the panel
+
   function finishLoader() {
     if (!loader || loader.classList.contains('is-done')) return;
-    fillRect.setAttribute('y', 0);
     pctText.textContent = '100';
+    pile.style.transform = 'translateY(-26px)';
     loader.classList.add('is-done');
     loader.setAttribute('aria-busy', 'false');
     setTimeout(() => loader.remove(), 600);
   }
-  function tickLoader() {
+  function tickLoader(now) {
     if (!loader.isConnected || loader.classList.contains('is-done')) return;
-    const t = performance.now() - started;
-    shown = Math.max(shown, Math.min(t / 1400, 1) * Math.max(target, 60) * 0.95);
-    fillRect.setAttribute('y', 150 - shown * 1.5);
+    const t = now - started;
+    shown = Math.max(shown, Math.min(t / MIN_MS, 1) * Math.max(target, 60) * 0.97);
     pctText.textContent = Math.round(shown);
-    if ((loaded && t > 1400) || t > 3000) return finishLoader();
+    // Pile rises from below the rim (+24) to heaped over it (-26) as progress goes 0 → 100.
+    pile.style.transform = `translateY(${24 - shown * 0.5}px)`;
+
+    if (now > nextDrop) { spawnDrop(now); nextDrop = now + 60 + Math.random() * 90; }
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i], p = Math.min((now - d.born) / d.dur, 1);
+      const landY = 104 - shown * 0.5;              // lands on top of the pile
+      const y = FALL_FROM + (landY - FALL_FROM) * p;   // steady pour, like the reference
+      d.el.setAttribute('transform', `translate(${d.x} ${y}) rotate(${d.spin * p}) scale(${d.size})`);
+      if (p >= 1) { d.el.remove(); drops.splice(i, 1); }
+    }
+    if ((loaded && t > MIN_MS) || t > MAX_MS) return finishLoader();
     requestAnimationFrame(tickLoader);
   }
   if (loader) {
@@ -59,7 +115,7 @@
       loader.setAttribute('aria-busy', 'true');
       document.fonts && document.fonts.ready.then(() => setTarget(40));
       window.addEventListener('load', () => setTarget(70));
-      setTimeout(finishLoader, 3000);   // safety net, even if animation frames are paused
+      setTimeout(finishLoader, MAX_MS + 200);   // safety net, even if animation frames are paused
       requestAnimationFrame(tickLoader);
     }
   }
@@ -107,8 +163,7 @@
     wrap.classList.toggle('is-sample', isSample);
     setTarget(100);
     loaded = true;
-    setTimeout(() => { if (performance.now() - started > 1400) finishLoader(); }, 0);
-    sortBy('eng');
+        sortBy('eng');
   }
 
   // Ranking chips: re-rank the six cards. The popcorn badges renumber and the cards glide to their new spots.
