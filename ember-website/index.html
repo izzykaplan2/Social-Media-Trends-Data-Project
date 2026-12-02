@@ -32,30 +32,16 @@
         <p class="hero-description">Track how trailer length, genre, and audience engagement shape a movie’s buzz before it opens.</p>
       </section>
 
-      <section class="trending" aria-labelledby="trending-title">
-        <h2 id="trending-title">Trending trailers on YouTube</h2>
-        <p class="section-note">Example titles from the design. Rankings, images, and engagement data pending.</p>
-        <div class="trailer-grid" id="trailers">
-          <article class="trailer-card">
-            <div class="thumbnail"><span>Image pending</span></div>
-            <h3>The Odyssey: Official Trailer</h3>
-            <p>Engagement data pending</p>
-          </article>
-          <article class="trailer-card">
-            <div class="thumbnail"><span>Image pending</span></div>
-            <h3>Obsession: Official Trailer</h3>
-            <p>Engagement data pending</p>
-          </article>
-          <article class="trailer-card">
-            <div class="thumbnail"><span>Image pending</span></div>
-            <h3>You Can See Everything: Official Trailer</h3>
-            <p>Engagement data pending</p>
-          </article>
-          <article class="trailer-card">
-            <div class="thumbnail"><span>Image pending</span></div>
-            <h3>Deadpool &amp; Wolverine: Official Trailer</h3>
-            <p>Engagement data pending</p>
-          </article>
+      <section class="spiral" id="spiral" aria-labelledby="trending-title">
+        <div class="spiral-stage" id="spiral-stage">
+          <div class="spine" aria-hidden="true"></div>
+          <div class="spiral-head">
+            <p id="spiral-intro" class="spiral-intro" aria-hidden="true">6 trailers, ranked by engagement<small>Keep scrolling</small></p>
+            <div id="spiral-grid-title" class="spiral-grid-title">
+              <h2 id="trending-title">Top 6 trending trailers</h2>
+              <p id="spiral-source" class="section-note">Loading trailers…</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -89,6 +75,7 @@
     </main>
     <footer class="content-width">Ember · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
   </div>
+  <script src="spiral.js"></script>
   <!-- Load jQuery before the script that uses it. -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script>

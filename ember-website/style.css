@@ -733,3 +733,174 @@ td.nowrap, th.nowrap {
 .chart-status:empty {
     display: none;
 }
+
+/* Home spiral: top 6 trailers wind up a film-strip spine, then settle into a grid (spiral.js) */
+.spiral {
+    position: relative;
+    height: 440vh;
+}
+
+.spiral-stage {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: hidden;
+    perspective: 1400px;
+    background: radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
+}
+
+.spine {
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 110px;
+    margin-left: -55px;
+    background: linear-gradient(90deg in oklch, #070708, oklch(0.2 0.01 260) 50%, #070708);
+}
+
+.spine::before, .spine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background: repeating-linear-gradient(180deg, #050505 0 22px, transparent 22px 44px);
+}
+
+.spine::before { left: 12px; }
+.spine::after { right: 12px; }
+
+.spiral-head {
+    position: absolute;
+    top: 48px;
+    inset-inline: 0;
+    z-index: 200;
+    text-align: center;
+    pointer-events: none;
+}
+
+.spiral-intro {
+    padding-inline: 20px;
+    font: 700 clamp(26px, 4.6vw, 56px)/1.05 'Hubot Sans', 'Arial Narrow', sans-serif;
+    font-stretch: 75%;
+    text-transform: uppercase;
+}
+
+.spiral-intro small {
+    display: block;
+    margin-top: 8px;
+    color: #ff6a2b;
+    font: 600 13px 'Science Gothic', sans-serif;
+    letter-spacing: .2em;
+}
+
+.spiral-grid-title {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    opacity: 0;
+    padding-inline: 16px;
+}
+
+.spiral-grid-title h2 {
+    text-transform: uppercase;
+}
+
+.spiral.is-sample .spiral-grid-title .section-note {
+    color: #ffad79;
+}
+
+/* Glass cards: dark tinted glass, thin alpha border. Kept high-contrast for the text. */
+.glass-card {
+    --r: 16px;
+    --pad: 6px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--pad);
+    border-radius: var(--r);
+    overflow: hidden;
+    will-change: transform, opacity;
+    background: rgb(20 20 24 / 0.62);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.glass-thumb {
+    position: relative;
+    flex: none;
+    aspect-ratio: 16 / 9;
+    border-radius: calc(var(--r) - var(--pad));
+    overflow: hidden;
+    background: linear-gradient(135deg in oklch, oklch(0.3 0.08 45), oklch(0.25 0.06 250));
+}
+
+.glass-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.glass-rank {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgb(0 0 0 / 0.7);
+    font: 600 13px 'Science Gothic', sans-serif;
+}
+
+.glass-info {
+    padding: 10px 6px 4px;
+    min-width: 0;
+}
+
+.glass-info h3 {
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.glass-stats {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+    color: #c9c1bb;
+    font-size: 12px;
+}
+
+.glass-stats strong {
+    color: #f4f1ec;
+}
+
+.glass-bar {
+    height: 5px;
+    margin-top: 8px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.12);
+    overflow: hidden;
+}
+
+.glass-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg in oklch, #4fb3ff, #ff6a2b);
+}
+
+@media (max-width: 700px) {
+    .glass-card { --r: 12px; --pad: 4px; }
+    .glass-info h3 { font-size: 12px; }
+    .glass-stats { flex-direction: column; gap: 0; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spiral { height: auto; }
+    .spiral-stage { position: relative; }
+}
