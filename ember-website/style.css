@@ -835,10 +835,6 @@ td.nowrap, th.nowrap {
     stroke-linejoin: round;
 }
 
-.pop-pile {
-    transform: translateY(24px);
-}
-
 .pop-shadow {
     fill: rgb(0 0 0 / 0.45);
 }
