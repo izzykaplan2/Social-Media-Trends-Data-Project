@@ -83,7 +83,7 @@
           <figcaption>YouTube trailer views rank vs. opening weekend rank</figcaption>
           <div class="chart-box"><canvas role="img" aria-label="Slope chart comparing each film's trailer views rank with its opening weekend rank"></canvas></div>
           <p class="chart-status" role="status"></p>
-          <p class="chart-takeaway">Green lines climbed (the film did better in theaters than its trailer did on YouTube); red lines fell (YouTube hype didn't translate into ticket sales). Box office source: The Numbers, Top 2018 Domestic.</p>
+          <p class="chart-takeaway">Orange lines climbed (the film did better in theaters than its trailer did on YouTube); violet lines fell (YouTube hype didn't translate into ticket sales). Box office source: The Numbers, Top 2018 Domestic.</p>
         </figure>
       </section>
       <section class="analysis-section" aria-labelledby="engagement">
@@ -160,11 +160,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
   <script>
     // Match Chart.js text and gridlines to the dark theme
-    Chart.defaults.color = '#bdb5af';
-    Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.08)';
+    Chart.defaults.color = 'rgba(255, 232, 223, 0.6)';
+    Chart.defaults.borderColor = 'rgba(255, 232, 223, 0.08)';
     Chart.defaults.maintainAspectRatio = false;
   </script>
   <script src="izzycharts/films-data.js"></script>
-  <script src="izzycharts/static-charts.js"></script>
+  <script src="izzycharts/static-charts.js?v=2"></script>
 </body>
 </html>

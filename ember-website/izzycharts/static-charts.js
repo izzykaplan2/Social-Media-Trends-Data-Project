@@ -1,11 +1,12 @@
 // Renders the view-curve and rank charts on analytics.html from window.EMBER_FILMS (films-data.js).
 // Plain script (not a module) so it runs when the page is opened straight from disk as well as on a server.
 (function () {
-  const PALETTE = ['#2a6fdb', '#e4572e', '#17a398', '#f3a712', '#7b4fd6', '#d1495b', '#5b8cc4', '#6a994e'];
+  // Ember palette (orange, cream, violet, amber, brown tones), spread in lightness so 8 lines stay distinct on black.
+  const PALETTE = ['#ff6a2b', '#ffe8df', '#a77bff', '#ffb547', '#c4734a', '#ff9e85', '#7a4fd6', '#b8a59a'];
   const RANK_COUNT = 12;
-  const ROSE = '#17a398';
-  const FELL = '#d1495b';
-  const SAME = '#999999';
+  const ROSE = '#ff6a2b';   // climbed: Ember orange
+  const FELL = '#a77bff';   // fell: violet
+  const SAME = 'rgba(255, 232, 223, 0.35)';
 
   function showError(figure, message) {
     figure.classList.add('is-error');
@@ -59,7 +60,7 @@
           label: row.film,
           data: [row.viewsRank, row.openRank],
           borderColor: rankColor(row),
-          backgroundColor: '#111014',
+          backgroundColor: '#15110f',
           borderWidth: 2,
           pointRadius: 4,
         })),

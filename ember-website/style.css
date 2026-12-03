@@ -1482,3 +1482,30 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 @media (max-width: 700px) { .spiral + .predict { margin-top: 96px; } .predict { gap: 40px; } }
 .lu-bar i { transition: none; }
 .slate-stick { transform: none; } .slate { padding-top: 0; } .lineup { padding-top: 0; }
+
+/* ---------- Analytics, take 2: palette glow and a colour per section so the three questions read apart ---------- */
+.dash .site {
+    background:
+        radial-gradient(50% 420px at 85% 0 in oklch, rgb(72 0 164 / 0.38), transparent),
+        radial-gradient(40% 360px at 10% 120px in oklch, rgb(255 106 43 / 0.16), transparent),
+        #050505;
+    background-repeat: no-repeat;
+}
+.dash .analysis-section { --acc: #ff6a2b; --acc-rgb: 255 106 43; position: relative; }
+.dash .analysis-section:nth-of-type(2) { --acc: #a77bff; --acc-rgb: 167 123 255; }
+.dash .analysis-section:nth-of-type(3) { --acc: #ffb547; --acc-rgb: 255 181 71; }
+/* A soft pool of the section's colour behind its heading */
+.dash .analysis-section::before {
+    content: ''; position: absolute; z-index: -1; left: -10%; top: -60px; width: 70%; height: 420px; pointer-events: none;
+    background: radial-gradient(closest-side in oklch, rgb(var(--acc-rgb) / 0.14), transparent);
+}
+.dash .analysis-section { border-top-color: rgb(var(--acc-rgb) / 0.45); }
+.dash .analysis-section h2 { color: var(--acc); }
+.dash .analysis-section h2::before { content: counter(q, decimal-leading-zero); font-size: 13px; color: var(--acc); opacity: .55; }
+.dash th { border-bottom-color: rgb(var(--acc-rgb) / 0.55); }
+.dash tbody tr:hover td { background: rgb(var(--acc-rgb) / 0.06); }
+/* Takeaways get a warm brown block so the finding stands apart from tables and charts (outer 14, no nested corners). */
+.dash .chart-takeaway { padding: 18px 20px; border-radius: 14px; background: rgb(95 41 19 / 0.55); border: 1px solid rgb(var(--acc-rgb) / 0.25); }
+.dash .chart-takeaway::before { color: var(--acc); }
+.dash .chart-figure figcaption { color: rgb(var(--acc-rgb) / 0.8); }
+.dash .chart-box { padding: 16px; border-radius: 16px; background: rgb(255 232 223 / 0.03); border: 1px solid rgb(255 232 223 / 0.08); }
