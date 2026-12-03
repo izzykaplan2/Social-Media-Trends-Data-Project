@@ -52,7 +52,8 @@
   const list = $('lineup-list'), verdict = $('lineup-verdict'), stick = $('slate-stick');
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   const STUDIO = { big: 6, mid: 2, indie: 0, short: -4 }, RATING = { G: -1, PG: 1, 'PG-13': 3, R: 0 };
-  let called = false;
+  const called = true;   // the ranking is live from the start; no Action button
+  let snapTimer;
 
   function score() {
     const w = +weeks.value, l = +len.value, g = chips.filter(c => c.getAttribute('aria-pressed') === 'true').length;
@@ -106,12 +107,13 @@
     $('o-len').textContent = mmss(+len.value);
     if (called) render();
   }
-  chips.forEach(c => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); sync(); }));
+  chips.forEach(c => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); sync(); slate.dispatchEvent(new Event('input')); }));
   [title, studio, rating, day, weeks, len, sequel].forEach(el => el.addEventListener('input', sync));
-  slate.addEventListener('submit', e => {
-    e.preventDefault();
-    stick.classList.remove('snap'); void stick.offsetWidth; stick.classList.add('snap');
-    setTimeout(() => { called = true; render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+  slate.addEventListener('submit', e => e.preventDefault());
+  // The clapper snaps once you pause after changing something.
+  slate.addEventListener('input', () => {
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => { stick.classList.remove('snap'); void stick.offsetWidth; stick.classList.add('snap'); }, 450);
   });
   addEventListener('ember:top', render);
   sync(); render();
