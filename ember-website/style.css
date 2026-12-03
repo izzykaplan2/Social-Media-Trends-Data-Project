@@ -1379,3 +1379,33 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 /* Blank gap between the top 6 and Predict (no bridge element). */
 .spiral + .predict { margin-top: 260px; }
 @media (max-width: 700px) { .spiral + .predict { margin-top: 140px; } }
+
+/* ---------- Analytics: editorial "data report" look instead of stacked dark cards ----------
+   Numbered sections, the research question as the big line, hairline tables with no box,
+   and the Google Sheets charts printed on cream paper (multiply drops their white background). */
+.dash .glow { display: none; }
+.dash .page { counter-reset: q; padding-top: 72px; }
+.dash .page h1 { font-size: clamp(56px, 8vw, 112px); line-height: .9; text-transform: uppercase; }
+.dash .intro { max-width: 640px; margin-top: 24px; color: rgb(255 232 223 / 0.62); font-size: 16px; }
+
+.dash .analysis-section { counter-increment: q; margin-top: 120px; padding-top: 24px; border-top: 1px solid rgb(255 232 223 / 0.16); }
+.dash .analysis-section h2 { display: flex; gap: 14px; align-items: baseline; font: 600 13px 'Science Gothic', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ff6a2b; }
+.dash .analysis-section h2::before { content: counter(q, decimal-leading-zero); color: rgb(255 232 223 / 0.45); }
+.dash .analysis-section > p:first-of-type { max-width: 900px; margin: 16px 0 40px; font: 700 clamp(30px, 3.6vw, 48px)/1.05 'Hubot Sans', sans-serif; font-stretch: 75%; color: #ffe8df; }
+
+.dash .table-wrap { margin-top: 32px; border: 0; border-radius: 0; background: none; }
+.dash caption { padding: 0 0 12px; font: 600 12px 'Science Gothic', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 232 223 / 0.55); }
+.dash th, .dash td { padding: 12px 16px 12px 0; border-top: 1px solid rgb(255 232 223 / 0.1); }
+.dash th { background: none; border-top: 0; border-bottom: 1px solid rgb(255 232 223 / 0.4); font: 600 11px 'Science Gothic', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: rgb(255 232 223 / 0.6); }
+.dash td.num { font-family: 'Science Gothic', sans-serif; font-variant-numeric: tabular-nums; color: #ffe8df; }
+.dash tbody tr:hover td { background: rgb(255 232 223 / 0.03); }
+
+.dash .chart-figure { margin-top: 48px; padding: 0; border: 0; border-radius: 0; background: none; }
+.dash .chart-figure figcaption { margin-bottom: 14px; font: 600 12px 'Science Gothic', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 232 223 / 0.55); }
+/* Paper: outer radius 16 with 20px padding, so the chart inside is square-cornered (16 - 20 < 0), like a print */
+.dash .paper { padding: 20px; border-radius: 16px; background: #ffe8df; }
+.dash .chart-image img { max-width: 860px; border-radius: 0; mix-blend-mode: multiply; }
+.dash .chart-takeaway { max-width: 720px; margin-top: 20px; font-size: 17px; line-height: 1.55; color: #ffe8df; }
+.dash .chart-takeaway::before { content: 'Takeaway  '; font: 600 11px 'Science Gothic', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ff6a2b; }
+.dash .table-note { color: rgb(255 232 223 / 0.5); font-size: 14px; }
+@media (max-width: 700px) { .dash .analysis-section { margin-top: 80px; } .dash .paper { padding: 10px; border-radius: 12px; } }
