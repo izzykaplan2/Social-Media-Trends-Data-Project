@@ -162,14 +162,14 @@
     const Rr = Math.min(W * (narrow ? 0.3 : 0.2), 280);   // radius of the film around the rod
     const bw = Math.min(narrow ? 46 : 72, H * 0.09);       // film width
     const span = H * 1.7, turns = 3.2, P = 1400, n = 420;
-    const k = turns * Math.PI * 2, phase = spin * Math.PI * 2 * 2.2;
+    const k = turns * Math.PI * 2, phase = spin * Math.PI * 2 * 1.33;
     const pts = [];
     for (let i = 0; i <= n; i++) {
-      const u = i / n, th = u * k - phase;
-      const z = Math.cos(th) * Rr, sc = P / (P - z);
+      const u = i / n, th = -u * k + phase;
+      const z = Math.sin(th) * Rr, sc = P / (P - z);
       const yw = (u - 0.5) * span;
-      const x = cx + Math.sin(th) * Rr * sc;
-      pts.push({ x, t: cy + (yw - bw / 2) * sc, b: cy + (yw + bw / 2) * sc, front: Math.cos(th), sc });
+      const x = cx + Math.cos(th) * Rr * sc;
+      pts.push({ x, t: cy + (yw - bw / 2) * sc, b: cy + (yw + bw / 2) * sc, front: Math.sin(th), sc });
     }
     const quad = (p, q, f0, f1, style) => {
       ctx.fillStyle = style;
@@ -283,8 +283,8 @@
     const rowGap = narrow ? gap : Math.min(gap, 43);
     // Bua's Figma (1440): heading, search, chips, then the cards start 360px down with room for the note.
     const headRoom = narrow ? 272 + headerH - 16 : Math.min(360, 288 + headerH, H * 0.4);
-    const footRoom = narrow ? 72 : 76;        // Next arrow
-    const infoH = narrow ? 76 : 84;
+    const footRoom = narrow ? 72 : 30;        // Next arrow sits in the corner, clear of the cards (as in Figma)
+    const infoH = narrow ? 76 : 75;           // Figma card: 300 x 244, picture 169 + info 75
     const cardW = Math.min(300, (GW * 0.92 - gap * (cols - 1)) / cols,
       ((H - headRoom - footRoom - rowGap * (nrows - 1)) / nrows - infoH) / 0.5625);
     let cardH = cardW * 0.5625 + infoH;
@@ -292,8 +292,8 @@
     const listW = W * 0.92, listH = Math.max(56, Math.min(100, (H - headRoom - footRoom - gap * (nrows - 1)) / nrows));
     const asList = narrow;
     if (asList) cardH = listH;
-    const R = Math.min(W * 0.62, 900);
-    const bigW = Math.min(W * 0.44, 520, W - 64), bigH = bigW * 0.5625 + infoH;
+    const R = Math.min(W * (narrow ? 0.28 : 0.36), 560);   // keeps the cards on screen at the sides
+    const bigW = Math.min(W * 0.36, 520, W - 64), bigH = bigW * 0.5625 + infoH;
     const spin = ease(clamp(p / 0.6));
     const cx = (W + dock * tt) / 2, cy = H / 2;
     const gridTop = narrow ? headRoom + (H - headRoom - footRoom - (nrows * cardH + (nrows - 1) * gap)) / 2 : headRoom;
@@ -308,14 +308,15 @@
 
     cards.forEach((el, i) => {
       const rank = +el.dataset.rank;
-      // Cards circle an invisible rod in the middle and spiral downward as you scroll.
-      const ang = (rank / N) * Math.PI * 2 - spin * Math.PI * 2;
-      const c = Math.cos(ang), s = Math.sin(ang);
+      // Cards ride the spiral in order: #1 leads, #2 follows, then 3 to 6. Each one crosses the front
+      // from right to left while rising, slips behind the rod, and comes round higher up.
+      const t = 0.12 + spin * 1.33 - rank * 0.19;          // this card's place along the path (0 = start, 1 = one full turn)
+      const phi = t * Math.PI * 2;
+      const c = Math.sin(phi), s = Math.cos(phi);          // c > 0: in front of the rod; s: +1 right, -1 left
       const depth = (c + 1) / 2;
-      const frac = ((rank / N) + spin + 0.5) % 1;         // #1 starts at the front, cards sink as you scroll
-      const edge = clamp(Math.min(frac, 1 - frac) * 5);
-      const xr = s * R, yr = (frac - 0.5) * H * 0.85;
-      const sr = lerp(0.7, 1, depth), or = lerp(0.45, 1, depth) * edge;
+      const show = clamp(t * 8) * clamp((1.15 - t) * 6); // fades in at the start of the path, out at the end
+      const xr = s * R, yr = H * 0.2 - t * H * 0.5;       // right to left across the front, rising as it goes
+      const sr = lerp(0.62, 1, depth), or = (c > 0 ? lerp(0.5, 1, c) : lerp(0.5, 0.12, -c)) * show;
 
       const col = rank % cols, row = Math.floor(rank / cols);
       const gx = (col - (cols - 1) / 2) * (cardW + gap);
@@ -323,7 +324,7 @@
 
       const x = lerp(xr, gx, tt), y = lerp(yr, gy, tt);
       const scale = lerp(sr, 1, tt), opacity = lerp(or, 1, tt);
-      const ry = (1 - tt) * (-s * 30);
+      const ry = (1 - tt) * (s * 32);   // turn to face along the path
       const w = lerp(bigW, asList ? listW : cardW, tt), h = lerp(bigH, cardH, tt);
       el.style.width = w + 'px';
       el.style.height = h + 'px';
