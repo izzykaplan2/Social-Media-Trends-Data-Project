@@ -1295,6 +1295,6 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 /* Purple accent behind the trending stage: a low violet pool under the warm centre glow. */
 .spiral-stage {
     background:
-        radial-gradient(70% 45% at 50% 100%, rgb(72 0 164 / 0.45), rgb(72 0 164 / 0) 100%),
+        radial-gradient(62% 27% at 50% 70% in oklch, rgb(72 0 164 / 0.4), rgb(72 0 164 / 0.12) 55%, rgb(72 0 164 / 0) 100%),
         radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
 }
