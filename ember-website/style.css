@@ -1017,7 +1017,7 @@ td.nowrap, th.nowrap {
 .rank-thumb {
     position: relative;
     flex: none;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 100 / 42;
     border-radius: calc(var(--r) - var(--pad));
     overflow: hidden;
     /* Inset screen: near-black with a recessed edge */
@@ -1512,3 +1512,7 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 /* Charts exported on a dark background sit on the dark chart panel instead of cream paper (outer 16, padding 16, image 0). */
 .dash .paper.paper-dark { padding: 16px; background: rgb(255 232 223 / 0.03); border: 1px solid rgb(255 232 223 / 0.08); }
 .dash .paper-dark img { mix-blend-mode: normal; }
+
+/* Wider rectangle cards, boxless Predict */
+.predict { width: min(1320px, calc(100% - 48px)); }
+.scene { background: none; border: 0; padding: 0; border-radius: 0; box-shadow: none; }

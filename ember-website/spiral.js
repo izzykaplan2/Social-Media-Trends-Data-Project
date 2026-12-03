@@ -332,10 +332,10 @@
     const footRoom = narrow ? 72 : 24;        // Next arrow sits in the corner, clear of the cards (as in Figma)
     const infoH = narrow ? 76 : 75;           // Figma card: 300 x 244, picture 169 + info 75
     // Desktop: roomy spacing, and the cards grow as large as the screen allows while the whole grid still fits.
-    const byWidth = (GW * 0.9 - gap * (cols - 1)) / cols;
-    const byHeight = ((H - headRoom - footRoom - rowGap * (nrows - 1)) / nrows - infoH) / 0.5625;
-    const cardW = narrow ? 0 : Math.max(180, Math.min(380, byWidth, byHeight));
-    let cardH = cardW * 0.5625 + infoH;
+    const byWidth = (GW * 0.96 - gap * (cols - 1)) / cols;
+    const byHeight = ((H - headRoom - footRoom - rowGap * (nrows - 1)) / nrows - infoH) / 0.42;
+    const cardW = narrow ? 0 : Math.max(180, Math.min(460, byWidth, byHeight));
+    let cardH = cardW * 0.42 + infoH;
     // Phones: wide list rows (thumbnail left, info right) sized to fit all six under the search bar.
     const listW = W * 0.92, listH = Math.max(56, Math.min(100, (H - headRoom - footRoom - gap * (nrows - 1)) / nrows));
     const asList = narrow;
