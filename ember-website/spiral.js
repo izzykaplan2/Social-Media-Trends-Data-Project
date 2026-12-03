@@ -190,10 +190,10 @@
       cards[cardIndex].querySelector('.pop-rank').innerHTML = popcornBadge(rank + 1);
       cards[cardIndex].dataset.rank = rank;
     });
-    document.querySelectorAll('.sort-chips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === key)));
+    document.querySelectorAll('.sort-chips button, .side [data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === key)));
     onScroll();
   }
-  document.querySelectorAll('.sort-chips button').forEach(b => b.addEventListener('click', () => sortBy(b.dataset.sort)));
+  document.querySelectorAll('.sort-chips button, .side [data-sort]').forEach(b => b.addEventListener('click', () => sortBy(b.dataset.sort)));
 
   // Grid search hands off to the dataset search further down the page.
   const gridSearch = $('grid-search');
@@ -215,7 +215,7 @@
     const narrow = W < 700;
     const cols = narrow ? 1 : 3;          // phones: one-column list, like YouTube search results
     const nrows = Math.ceil(N / cols);
-    const gap = narrow ? 8 : 24;
+    const gap = narrow ? 8 : (W > 1100 ? 80 : 32);   // Bua's Figma: 80px between cards at 1440
     const headerH = document.querySelector('.site-header')?.offsetHeight || 0;   // sticky nav sits over the stage
     document.documentElement.style.setProperty('--header-h', headerH + 'px');
     const headRoom = (narrow ? 272 : 250) + headerH - 16;      // nav, heading, search bar, chips
@@ -232,7 +232,9 @@
     const bigW = Math.min(W * 0.44, 520, W - 64), bigH = bigW * 0.5625 + infoH;
     const spin = ease(clamp(p / 0.6));
     const tt = reduceMotion.matches ? 1 : ease(clamp((p - 0.6) / 0.4));
-    const cx = W / 2, cy = H / 2;
+    // Sidebar docks on wide screens once the grid forms, like YouTube's home page.
+    const dock = window.emberSide ? window.emberSide.update(tt, W) : 0;
+    const cx = (W + dock * tt) / 2, cy = H / 2;
     const gridTop = headRoom + (H - headRoom - footRoom - (nrows * cardH + (nrows - 1) * gap)) / 2;
 
     intro.style.opacity = 1 - tt;
@@ -289,4 +291,42 @@
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(d => Array.isArray(d) && d.length ? build(d, false) : build(SAMPLE, true))
     .catch(() => build(SAMPLE, true));
+})();
+
+// ---------- Sidebar: docks beside the grid on wide screens, opens as a drawer from the menu button ----------
+(function () {
+  const side = document.getElementById('side'), btn = document.getElementById('menu-btn'), scrim = document.getElementById('side-scrim');
+  const spiral = document.getElementById('spiral');
+  if (!side || !btn) return;
+  const SIDE_W = 240;
+  let drawer = false, userClosed = false, docked = false;
+  function render() {
+    const shown = drawer || (docked && !userClosed);
+    document.body.classList.toggle('side-docked', docked && !userClosed && !drawer);
+    side.classList.toggle('is-open', shown);
+    scrim.hidden = !(drawer && !docked);
+    btn.setAttribute('aria-expanded', String(shown));
+    btn.setAttribute('aria-label', shown ? 'Close the sidebar' : 'Open the sidebar');
+    side.inert = !shown;
+  }
+  window.emberSide = {
+    update(tt, W) {
+      const r = spiral.getBoundingClientRect();
+      const inGrid = tt > 0.5 && r.bottom > window.innerHeight * 0.6;
+      const wide = window.innerWidth >= 1100;
+      if (docked !== (inGrid && wide)) { docked = inGrid && wide; if (!docked) userClosed = false; render(); }
+      return docked && !userClosed ? SIDE_W : 0;
+    }
+  };
+  btn.addEventListener('click', () => {
+    const shown = side.classList.contains('is-open');
+    if (shown) { drawer = false; if (docked) userClosed = true; }
+    else { if (docked) userClosed = false; else drawer = true; }
+    render(); window.dispatchEvent(new Event('scroll'));
+  });
+  const close = () => { if (drawer) { drawer = false; render(); } };
+  scrim.addEventListener('click', close);
+  side.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer) { close(); btn.focus(); } });
+  render();
 })();

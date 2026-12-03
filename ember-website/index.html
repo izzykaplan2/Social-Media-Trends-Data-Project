@@ -27,6 +27,9 @@
     <img class="glow glow-lower" src="assets/lower-glow.svg" alt="" aria-hidden="true">
     <header class="site-header">
       <nav aria-label="Main navigation">
+        <button class="menu-btn" id="menu-btn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open the sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <a class="brand" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
         <div class="nav-links">
           <a href="index.html" aria-current="page">Explore</a>
@@ -36,6 +39,35 @@
         </div>
       </nav>
     </header>
+    <aside class="side" id="side" aria-label="Sidebar">
+      <ul class="side-group">
+        <li><a href="#spiral" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.3-4.6.2 1.6 1 2.6 2.2 2.6-1-3 .1-5.6.5-8z"/></svg>Trending</a></li>
+        <li><a href="analytics.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>Analytics</a></li>
+        <li><a href="resources.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>Resources</a></li>
+        <li><a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg>About</a></li>
+      </ul>
+      <p class="side-title" id="side-rank">Rank the top 6 by</p>
+      <ul class="side-group" aria-labelledby="side-rank">
+        <li><button type="button" data-sort="eng" aria-pressed="true">Engagement</button></li>
+        <li><button type="button" data-sort="views" aria-pressed="false">Views</button></li>
+        <li><button type="button" data-sort="likes" aria-pressed="false">Likes</button></li>
+        <li><button type="button" data-sort="comments" aria-pressed="false">Comments</button></li>
+      </ul>
+      <p class="side-title">Dig deeper</p>
+      <ul class="side-group">
+        <li><a href="analytics.html#attention">Most-viewed trailers</a></li>
+        <li><a href="analytics.html#engagement">Views and engagement</a></li>
+        <li><a href="analytics.html#channels">Channel performance</a></li>
+        <li><a href="#search-title">Search the dataset</a></li>
+      </ul>
+      <p class="side-title">About the data</p>
+      <ul class="side-group">
+        <li><a href="#purpose-title">How we rank engagement</a></li>
+        <li><a href="#assumptions">Assumptions</a></li>
+        <li><a href="resources.html">Sources</a></li>
+      </ul>
+    </aside>
+    <div class="side-scrim" id="side-scrim" hidden></div>
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-heading">
@@ -52,7 +84,7 @@
         <div class="spiral-stage" id="spiral-stage">
           <div class="spine" aria-hidden="true"></div>
           <div class="spiral-head">
-            <h2 id="trending-title">What’s trending?</h2>
+            <h2 id="trending-title">What’s trending today?</h2>
             <p id="spiral-intro" class="spiral-intro" aria-hidden="true">Top 6 by engagement · keep scrolling</p>
             <div id="spiral-grid-title" class="spiral-grid-title">
               <form class="grid-search" id="grid-search" role="search">
@@ -92,7 +124,7 @@
         <p class="purpose-copy">Movie trailers are a major part of how films are marketed, but it’s hard to tell which ones actually connect with audiences. Ember looks at YouTube engagement data (views, likes, comments, trailer length, genre, and studio) to identify trends in trailer popularity and to explore how online engagement relates to audience interest and, potentially, box office performance.</p>
         <p class="callout">Ember focuses on trailers and film marketing.</p>
 
-        <h2 class="assumptions-title">Assumptions</h2>
+        <h2 class="assumptions-title" id="assumptions">Assumptions</h2>
         <ol class="assumptions">
           <li><span aria-hidden="true">01</span>YouTube engagement (views, likes, comments) is a reasonable signal of audience interest in a trailer.</li>
           <li><span aria-hidden="true">02</span>Trailer length and genre are useful ways to group and compare trailers.</li>
