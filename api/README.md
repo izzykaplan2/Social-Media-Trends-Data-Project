@@ -45,3 +45,34 @@ Reads from the table set in `VIDEOS_TABLE` at the top of the file (default `USvi
 ```js
 fetch('../api/charts.php?chart=heatmap').then(r => r.json()).then(rows => console.log(rows));
 ```
+
+### `boxoffice.php?search=…`
+Box office totals from the Kaggle "Enhanced Box Office Data (2000–2024)" table in the separate `ikaplan_boxoffice` database.
+Connects through `boxoffice-config.php` (copy `boxoffice-config.example.php`; gitignored), not `config.php`.
+Reads the `box_office` table (`BOXOFFICE_TABLE` at the top of the file). Create it in phpMyAdmin, then import the CSV into it and skip 1 line so the header row is left out:
+
+```sql
+CREATE TABLE `box_office` (
+  `rank` VARCHAR(20),
+  `release_group` VARCHAR(255),
+  `worldwide` VARCHAR(30),
+  `domestic` VARCHAR(30),
+  `domestic_pct` VARCHAR(20),
+  `foreign_gross` VARCHAR(30),
+  `foreign_pct` VARCHAR(20),
+  `year` VARCHAR(10),
+  `genres` VARCHAR(255),
+  `rating` VARCHAR(30),
+  `vote_count` VARCHAR(30),
+  `original_language` VARCHAR(20),
+  `production_countries` VARCHAR(500)
+) CHARACTER SET utf8mb4;
+```
+Used by the homepage search: `?search=Rampage` returns up to 10 films whose title contains the text, ordered by worldwide gross.
+
+| field | meaning |
+|---|---|
+| title | `Release Group` |
+| year | release year |
+| worldwide, domestic, foreign | gross in dollars |
+| domestic_pct | share of worldwide gross earned domestically |

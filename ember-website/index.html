@@ -70,6 +70,7 @@
         <noscript><p>Enable JavaScript to search the trailer dataset.</p></noscript>
       </section>
 
+      <div id="boxoffice-results" class="content-width"></div>
       <div id="results" class="content-width" aria-busy="false"></div>
 
       <section class="about content-width" id="about" aria-labelledby="purpose-title">
@@ -101,11 +102,14 @@
         event.preventDefault();
         let search = $("#search-query").val().trim();
         $("#results").empty();
+        $("#boxoffice-results").empty();
 
         if (search == "") {
           $("#search-status").text("Enter part of a trailer title to search.");
           return;
         }
+
+        loadBoxOffice(search);
 
         $("#search-status").text("Loading . . .");
         $("#results").attr("aria-busy", "true");
@@ -162,6 +166,47 @@
       container.append(table);
       $("#results").append(container);
       $("#search-status").text("Showing " + data.length + " matching snapshot records below, up to 50. A video can appear on several trending dates.");
+    };
+
+    // Box office totals for films matching the same search, from the separate box office database.
+    const money = function(value) {
+      let n = Number(value);
+      return isNaN(n) ? value : "$" + n.toLocaleString();
+    };
+
+    const loadBoxOffice = function(search) {
+      $.ajax({
+        url: "../api/boxoffice.php",
+        type: "GET",
+        dataType: "json",
+        data: { search: search },
+        timeout: 15000
+      }).done(function(films) {
+        if (!Array.isArray(films) || films.length == 0) return;
+
+        let table = $("<table>");
+        table.append("<caption>Box office — matching films</caption>");
+        table.append("<thead><tr><th scope='col'>Film</th><th scope='col'>Year</th><th scope='col'>Worldwide</th><th scope='col'>Domestic</th><th scope='col'>Domestic %</th><th scope='col'>Foreign</th></tr></thead>");
+        let rows = $("<tbody>");
+
+        for (let i = 0; i < films.length; i++) {
+          let row = $("<tr>");
+          row.append($("<td>").text(films[i].title));
+          row.append($("<td>").text(films[i].year));
+          row.append($("<td>").text(money(films[i].worldwide)));
+          row.append($("<td>").text(money(films[i].domestic)));
+          row.append($("<td>").text(films[i].domestic_pct ? films[i].domestic_pct + "%" : ""));
+          row.append($("<td>").text(money(films[i].foreign)));
+          rows.append(row);
+        }
+
+        table.append(rows);
+        let container = $("<div class='table-wrap' tabindex='0' role='region' aria-label='Box office results'>");
+        container.append(table);
+        $("#boxoffice-results").append(container);
+      }).fail(function() {
+        $("#boxoffice-results").append($("<p>").text("Could not load box office figures. Check that api/boxoffice.php and its database connection are set up."));
+      });
     };
   </script>
 </body>
