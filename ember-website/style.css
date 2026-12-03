@@ -173,7 +173,8 @@ nav {
 .hero {
     position: relative;
     isolation: isolate;
-    height: 562px;
+    height: calc(100dvh - var(--header-h));   /* the first page fills the screen, so the trending page stays hidden */
+    min-height: 480px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -565,7 +566,7 @@ th {
     }
 
     .hero {
-        height: 490px;
+        height: calc(100dvh - var(--header-h));
         padding-top: 55px;
     }
 
@@ -822,25 +823,6 @@ td.nowrap, th.nowrap {
     color: #bdb5af;
     font: 600 14px 'Science Gothic', sans-serif;
     letter-spacing: .15em;
-}
-
-/* 2. Hero: dimmed theater + flame wash rising into the next section */
-.flame-wash {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -2px;
-    z-index: -1;
-    width: 100%;
-    height: 70%;
-    pointer-events: none;
-    opacity: .25;
-    transform: translateY(60%);
-}
-
-.flame-wash path {
-    fill: oklch(0.55 0.2 35 / 0.55);
-    filter: blur(6px);
 }
 
 /* Spiral stage */
@@ -1216,3 +1198,18 @@ body.side-docked .next-link { transform: none; }
 .rank-stats > * { white-space: nowrap; }
 body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 .spiral-grid-title { transition: left .35s cubic-bezier(.2,.8,.2,1); }
+
+/* ---------- Page transition: an ember wash sweeps right to left between the hero and the trending page ---------- */
+.ember-wipe {
+    position: fixed; inset: 0; z-index: 40;   /* under the sticky nav (50) and sidebar */
+    overflow: hidden; pointer-events: none; visibility: hidden;
+}
+.ember-wipe-band {
+    position: absolute; top: -5%; left: 0;
+    width: 260vw; height: 110%;
+    background: linear-gradient(90deg in oklch, oklch(0.5 0.19 30), oklch(0.68 0.2 45) 30%, oklch(0.78 0.16 65) 50%, oklch(0.68 0.2 45) 70%, oklch(0.5 0.19 30));
+    -webkit-mask: url(assets/ember-wipe-mask.svg) 0 0 / 100% 100% no-repeat;
+    mask: url(assets/ember-wipe-mask.svg) 0 0 / 100% 100% no-repeat;
+    will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) { .ember-wipe { display: none; } }

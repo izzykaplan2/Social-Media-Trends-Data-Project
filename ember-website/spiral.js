@@ -1,6 +1,6 @@
 // Home page, following Bua's sketch:
 // 1. Loading screen: popcorn bucket fills to show progress.
-// 2. Scroll: a flame-like wash rises out of the hero, then the top 6 trailer cards spin up a film-strip spine.
+// 2. Scroll: an ember wash sweeps right to left from the hero to the trending page, then the top 6 trailer cards spin up a film-strip spine.
 // 3. The cards combine into a YouTube-style grid with search, ranking chips and a Next arrow.
 // Live rows come from ../api/top-trailers.php. If that can't be reached, labelled sample cards show instead.
 (function () {
@@ -11,7 +11,7 @@
   const intro = $('spiral-intro'), gridTitle = $('spiral-grid-title');
   const spine = stage.querySelector('.spine');
   const sourceNote = $('spiral-source');
-  const wash = $('flame-wash');
+  const wipe = $('ember-wipe'), wipeBand = wipe && wipe.firstElementChild;
   const hero = document.querySelector('.hero');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -276,11 +276,18 @@
   }
 
   function onScroll() {
-    // Flame wash: rises out of the hero as you start scrolling.
-    if (wash && hero) {
-      const hp = clamp(-hero.getBoundingClientRect().top / (hero.offsetHeight * 0.8));
-      wash.style.transform = `translateY(${(1 - hp) * 60}%)`;
-      wash.style.opacity = 0.25 + hp * 0.45;
+    // Ember wipe: as the hero scrolls away, an orange wash sweeps in from the right, covers the
+    // screen while the trending page arrives, then leaves to the left and disappears.
+    if (wipe && hero && !reduceMotion.matches) {
+      const hr = hero.getBoundingClientRect();
+      const navH = document.querySelector('.site-header')?.offsetHeight || 0;
+      const wp = clamp((navH - hr.top) / hr.height);   // 0 = hero fills the screen, 1 = trending page has arrived
+      const active = wp > 0.02 && wp < 0.995;
+      wipe.style.visibility = active ? 'visible' : 'hidden';
+      if (active) {
+        const vw = window.innerWidth;
+        wipeBand.style.transform = `translateX(${vw - wp * 3.6 * vw}px)`;   // from just off the right edge to fully off the left
+      }
     }
     const r = wrap.getBoundingClientRect();
     const range = wrap.offsetHeight - stage.offsetHeight;
