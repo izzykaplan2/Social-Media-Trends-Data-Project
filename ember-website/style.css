@@ -1375,3 +1375,7 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 @media (max-width: 700px) { .bridge { height: 200px; } }
 .beam { background: none; filter: blur(14px); }
 .beam-cone { height: 100%; background: linear-gradient(180deg in oklch, rgb(255 232 223 / 0.16), rgb(255 232 223 / 0.05) 70%, rgb(255 232 223 / 0.02)); }
+
+/* Blank gap between the top 6 and Predict (no bridge element). */
+.spiral + .predict { margin-top: 260px; }
+@media (max-width: 700px) { .spiral + .predict { margin-top: 140px; } }
