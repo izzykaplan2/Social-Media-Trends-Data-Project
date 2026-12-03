@@ -733,3 +733,62 @@ td.nowrap, th.nowrap {
 .chart-status:empty {
     display: none;
 }
+
+/* Analytics navigation and chart reading layout */
+.analytics-jump {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    height: auto;
+    gap: 8px 20px;
+    margin-top: 24px;
+    padding: 0;
+}
+
+.analytics-jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.analytics-source {
+    max-width: 780px;
+    margin-top: 16px;
+    color: #bdb5af;
+    font-size: 14px;
+}
+
+.analysis-section {
+    scroll-margin-top: 24px;
+}
+
+.chart-figure figcaption {
+    color: #f4f1ec;
+    font-weight: 700;
+}
+
+.chart-takeaway {
+    padding-left: 14px;
+    border-left: 3px solid #ff6a2b;
+}
+
+@media (max-width: 560px) {
+    .chart-figure {
+        padding: 16px;
+    }
+
+    .chart-box {
+        height: 330px;
+    }
+}
+
+.narrative-steps {
+    padding-left: 0;
+    list-style: none;
+}
+
+@media (max-width: 560px) {
+    .nav-links {
+        flex-wrap: wrap;
+    }
+}

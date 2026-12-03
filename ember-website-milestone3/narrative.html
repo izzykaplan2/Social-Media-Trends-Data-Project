@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Narrative | EMBER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="interior">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site">
+    <img class="glow glow-upper" src="assets/upper-glow.svg" alt="" aria-hidden="true">
+    <img class="glow glow-lower" src="assets/lower-glow.svg" alt="" aria-hidden="true">
+    <header class="site-header">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
+        <div class="nav-links">
+          <a href="index.html">Explore</a>
+          <a href="analytics.html">Analytics</a>
+          <a href="resources.html">Resources</a>
+          <a href="narrative.html" aria-current="page">Narrative</a>
+          <a href="index.html#about">About</a>
+        </div>
+      </nav>
+    </header>
+        <main id="main" class="page content-width narrative">
+      <p class="eyebrow">Final build plan</p>
+      <h1>From trailer buzz to results</h1>
+      <p class="intro">This walkthrough follows our storyboard. Visitors discover trending trailers, try a prediction, then look at the data behind it.</p>
+      <ol class="resource-grid narrative-steps">
+        <li class="panel">
+          <h2>0–2 seconds · Enter EMBER</h2>
+          <p>The flame logo appears while a popcorn bucket fills as the trailer list loads. A short orange transition reveals the page. If data takes longer, keep the loading message visible and offer a retry if it fails.</p>
+        </li>
+        <li class="panel">
+          <h2>2–6 seconds · Reveal the top six</h2>
+          <p>Reveal trailer cards in rank order, about half a second apart, with popcorn-shaped rank markers. Then arrange the cards in a grid so visitors can compare them. Label the ranking metric and the date covered by the feed.</p>
+        </li>
+        <li class="panel">
+          <h2>Visitor-controlled · Search the dataset</h2>
+          <p>Prompt visitors to search for a title such as Rampage. Highlight the matching result and explain what its views and engagement numbers measure. Show a clear empty state if no trailer matches.</p>
+        </li>
+        <li class="panel">
+          <h2>Visitor-controlled · Try a trailer link</h2>
+          <p>Invite visitors to paste a YouTube trailer link. Once a supported link is submitted, explain which metrics are available and what the estimate measures. Show an unavailable state when the data is insufficient.</p>
+        </li>
+        <li class="panel">
+          <h2>Visitor-controlled · Test a trailer idea</h2>
+          <p>Let visitors adjust length, genre, rating, studio size, release day, and weeks before release. Highlight where their hypothetical trailer lands relative to the six reference trailers. Keep the ranking labeled as a simulation while they experiment.</p>
+        </li>
+        <li class="panel">
+          <h2>Final step · Read the evidence</h2>
+          <p>Lead visitors to Analytics. Highlight a high-view trailer, then compare its engagement rate with another trailer. End by explaining the difference between reach, engagement, and box-office performance and linking to the supporting tables.</p>
+        </li>
+      </ol>
+      <p class="intro">The final walkthrough will offer a skip control and a reduced-motion version. Visitors can pause between steps and continue at their own pace.</p>
+      <p class="intro"><a href="analytics.html">Explore the Analytics page</a></p>
+    </main>
+    <footer class="content-width">Ember · Milestone 3 · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
+  </div>
+</body>
+</html>
