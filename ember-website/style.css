@@ -1190,9 +1190,9 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
     position: absolute; top: -5%; left: 0;
     width: 260vw; height: 110%;
     /* A soft, see-through ember glow rather than a solid sheet: the page stays visible through it */
-    background: linear-gradient(90deg in oklch, oklch(0.55 0.18 35 / 0), oklch(0.62 0.19 42 / 0.22) 35%, oklch(0.72 0.16 55 / 0.3) 50%, oklch(0.62 0.19 42 / 0.22) 65%, oklch(0.55 0.18 35 / 0));
+    background: linear-gradient(90deg in oklch, oklch(0.55 0.18 35 / 0), oklch(0.62 0.19 42 / 0.08) 35%, oklch(0.72 0.16 55 / 0.12) 50%, oklch(0.62 0.19 42 / 0.08) 65%, oklch(0.55 0.18 35 / 0));
     mix-blend-mode: screen;
-    filter: blur(24px);
+    filter: blur(40px);
     -webkit-mask: url(assets/ember-wipe-mask.svg) 0 0 / 100% 100% no-repeat;
     mask: url(assets/ember-wipe-mask.svg) 0 0 / 100% 100% no-repeat;
     will-change: transform;
