@@ -1307,7 +1307,7 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 .sort-chips button { min-height: 28px; padding: 0 10px; border-radius: 8px; font-size: 11px; }
 /* Bridge between the top 6 and Predict: one line of copy over a slow film-strip marquee listing what the prediction looks at.
    Toolkit pick: the logo marquee, used once here as the hand-off moment. Edges fade with a mask. */
-.bridge { padding: 120px 0 0; display: grid; gap: 28px; justify-items: center; text-align: center; }
+.bridge { padding: 200px 0 0; display: grid; gap: 28px; justify-items: center; text-align: center; }
 .bridge-line { font: 700 clamp(26px, 3.4vw, 44px)/1.1 'Hubot Sans', sans-serif; font-stretch: 75%; color: #ffe8df; text-transform: uppercase; }
 .bridge-line span { color: #ff6a2b; }
 .film-strip {
@@ -1327,5 +1327,5 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 }
 @keyframes film-roll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .film-track { animation: none; } }
-.bridge + .predict { margin-top: 96px; }
-@media (max-width: 700px) { .bridge { padding-top: 72px; } .film-track li { padding: 8px 18px; font-size: 12px; } }
+.bridge + .predict { margin-top: 180px; }
+@media (max-width: 700px) { .bridge { padding-top: 112px; } .bridge + .predict { margin-top: 104px; } .film-track li { padding: 8px 18px; font-size: 12px; } }
