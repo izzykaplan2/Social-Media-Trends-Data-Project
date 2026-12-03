@@ -828,7 +828,7 @@ td.nowrap, th.nowrap {
 /* Spiral stage */
 .spiral {
     position: relative;
-    height: 440vh;
+    height: 600vh;   /* slower scroll through the spiral */
 }
 
 .spiral-stage {
@@ -1207,7 +1207,10 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 .ember-wipe-band {
     position: absolute; top: -5%; left: 0;
     width: 260vw; height: 110%;
-    background: linear-gradient(90deg in oklch, oklch(0.5 0.19 30), oklch(0.68 0.2 45) 30%, oklch(0.78 0.16 65) 50%, oklch(0.68 0.2 45) 70%, oklch(0.5 0.19 30));
+    /* A soft, see-through ember glow rather than a solid sheet: the page stays visible through it */
+    background: linear-gradient(90deg in oklch, oklch(0.55 0.18 35 / 0), oklch(0.62 0.19 42 / 0.22) 35%, oklch(0.72 0.16 55 / 0.3) 50%, oklch(0.62 0.19 42 / 0.22) 65%, oklch(0.55 0.18 35 / 0));
+    mix-blend-mode: screen;
+    filter: blur(24px);
     -webkit-mask: url(assets/ember-wipe-mask.svg) 0 0 / 100% 100% no-repeat;
     mask: url(assets/ember-wipe-mask.svg) 0 0 / 100% 100% no-repeat;
     will-change: transform;
