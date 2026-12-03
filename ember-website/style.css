@@ -1355,3 +1355,11 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 .fw-cover { stroke: #15110f; stroke-width: 44; }
 .fw-frames { stroke: rgb(255 232 223 / 0.05); stroke-width: 38; stroke-dasharray: 64 8; }
 @media (max-width: 700px) { .film-wave { height: 180px; } }
+/* Film ribbon, take 3 (shape from Bua's photo): starts thin and far away at the left, curls once, then sweeps
+   up and out to the right, getting wider as it comes closer. Drawn by reel-out.js as a row of small film pieces. */
+.film-wave { height: auto; aspect-ratio: 1440 / 420; max-height: 420px; will-change: transform; transition: transform .1s linear; }
+.fw-piece { fill: #15110f; stroke: #15110f; stroke-width: 1; }
+.fw-frame { fill: rgb(255 232 223 / 0.06); }
+.fw-hole { fill: rgb(255 232 223 / 0.55); }
+.fw-cut { stroke: rgb(255 232 223 / 0.28); stroke-width: 1.2; }
+@media (max-width: 700px) { .film-wave { height: auto; } }
