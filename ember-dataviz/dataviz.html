@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trailer Hype vs. Box Office</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --text: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea; --bg: #ffffff; --up: #17a398; --down: #d1495b; --accent: #2a6fdb; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 4px; }
+  p { color: var(--muted); margin: 0 0 12px; }
+  .chart { position: relative; height: 380px; }
+  .chart.tall { height: 520px; }
+  details { margin-top: 32px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--bg); }
+  th[aria-sort]::after { content: attr(data-arrow); color: var(--muted); }
+  .error { color: var(--down); }
+  footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Trailer hype vs. box office</h1>
+  <p>2018 trailers on YouTube's trending page, compared with how the films did in US theaters.</p>
+  <p id="status">Loading . . .</p>
+
+  <h2>Most-viewed trailers</h2>
+  <p>The 10 films whose trailers got the most views on YouTube trending (a film's trailers added together), next to how the film opened.</p>
+  <div class="chart"><canvas id="top"></canvas></div>
+
+  <h2>Trailer view trajectories</h2>
+  <p>Most of a big trailer's views arrive in its first few days on trending.</p>
+  <div class="chart"><canvas id="lines"></canvas></div>
+
+  <h2>Did the hype sell tickets?</h2>
+  <p>The 15 films with the most trailer views: how each one opened compared with what its trailer views predicted (the trend line in the chart below). Green beat the prediction, red fell short.</p>
+  <div class="chart tall"><canvas id="versus"></canvas></div>
+
+  <h2>Trailer views vs. opening weekend</h2>
+  <p id="scatter-note">More trailer views go with bigger openings, but with wide spread.</p>
+  <div class="chart"><canvas id="scatter"></canvas></div>
+
+  <details>
+    <summary>Data: films (YouTube trailers + 2018 domestic box office)</summary>
+    <div class="table-wrap"><table id="films-table"></table></div>
+  </details>
+  <details>
+    <summary>Data: trailer view trajectories</summary>
+    <div class="table-wrap"><table id="traj-table"></table></div>
+  </details>
+
+  <footer>
+    Sources: Kaggle "Trending YouTube Video Statistics" (US, and India for the Sanju trailers); The Numbers, Top 2018 Domestic (the-numbers.com).
+    Data comes live from the database through films.php and trajectories.php.
+  </footer>
+</main>
+
+<script>
+// The data comes live from the database through the two PHP data APIs (same folder as this page
+// on the server). Everything derived (rates, legs, the trend line) is worked out here from the
+// raw numbers.
+const DATA = { films: 'films.php', trajectories: 'trajectories.php' };
+const PALETTE = ['#2a6fdb', '#e4572e', '#17a398', '#f3a712', '#7b4fd6', '#d1495b', '#3d5a80', '#6a994e'];
+const millions = (x) => (x / 1e6).toFixed(1) + 'M';
+const dollars = (x) => '$' + (x / 1e6).toFixed(1) + 'M';
+
+function withDerived(f) {
+  return {
+    ...f,
+    like_rate: +(f.likes / f.views * 100).toFixed(2),
+    com_rate: +(f.comments / f.views * 100).toFixed(3),
+    pos: +(f.likes / (f.likes + f.dislikes) * 100).toFixed(1),
+    legs: +(f.dom / f.open).toFixed(2),
+    days_per: +(f.days / f.trailers).toFixed(1),
+  };
+}
+
+// Least squares of log10(opening) on log10(views): intercept, slope and r.
+function logFit(films) {
+  const xs = films.map((f) => Math.log10(f.views)), ys = films.map((f) => Math.log10(f.open));
+  const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; syy += (ys[i] - my) ** 2; });
+  const slope = sxy / sxx;
+  return { intercept: my - slope * mx, slope, r: sxy / Math.sqrt(sxx * syy) };
+}
+
+function sortableTable(el, columns, rows) {
+  let key = null, dir = -1;
+  const draw = () => {
+    el.innerHTML =
+      '<thead><tr>' + columns.map(([k, label]) =>
+        `<th data-key="${k}"${k === key ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}" data-arrow="${dir > 0 ? ' ▲' : ' ▼'}"` : ''}>${label}</th>`).join('') + '</tr></thead>' +
+      '<tbody>' + rows.map((r) => '<tr>' + columns.map(([k]) => `<td>${typeof r[k] === 'number' ? r[k].toLocaleString() : r[k]}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  };
+  el.addEventListener('click', (e) => {
+    const th = e.target.closest('th');
+    if (!th) return;
+    dir = th.dataset.key === key ? -dir : -1;
+    key = th.dataset.key;
+    rows.sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * dir);
+    draw();
+  });
+  draw();
+}
+
+// Bars, not a line: these are separate films, so there's no trend from one to the next. Built
+// from films.json, so it's always the same data as the other charts.
+function drawTop(films) {
+  const rows = [...films].sort((a, b) => b.views - a.views).slice(0, 10);
+  new Chart(document.getElementById('top'), {
+    type: 'bar',
+    data: { labels: rows.map((r) => r.film), datasets: [{ data: rows.map((r) => r.views), backgroundColor: '#2a6fdb', borderRadius: 4 }] },
+    options: {
+      indexAxis: 'y', maintainAspectRatio: false,
+      scales: { x: { title: { display: true, text: 'Trailer views' }, ticks: { callback: (v) => v / 1e6 + 'M' } }, y: { ticks: { autoSkip: false } } },
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: (c) => {
+          const f = rows[c.dataIndex];
+          return `${millions(f.views)} views across ${f.trailers} trailer${f.trailers === 1 ? '' : 's'} · ${dollars(f.open)} opening`;
+        } } } },
+    },
+  });
+}
+
+function drawTrajectories(trajectories) {
+  new Chart(document.getElementById('lines'), {
+    type: 'line',
+    data: {
+      datasets: trajectories.map((t, i) => ({
+        label: t.title.length > 42 ? t.title.slice(0, 42) + '…' : t.title,
+        data: t.points.map((p) => ({ x: p.day, y: p.views })),
+        borderColor: PALETTE[i % PALETTE.length], backgroundColor: PALETTE[i % PALETTE.length], tension: 0.2, pointRadius: 2,
+      })),
+    },
+    options: {
+      maintainAspectRatio: false, parsing: false,
+      scales: {
+        x: { type: 'linear', title: { display: true, text: 'Days since first trending' } },
+        y: { title: { display: true, text: 'Views' }, ticks: { callback: (v) => v / 1e6 + 'M' } },
+      },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${millions(c.parsed.y)} on day ${c.parsed.x}` } } },
+    },
+  });
+}
+
+// Each film's opening against what the trend line predicts from its trailer views, as a
+// percentage above or below. Bars, sorted, labeled with the film: no lines to follow or legend
+// to match up.
+function drawVersus(films, fit) {
+  const rows = [...films].sort((a, b) => b.views - a.views).slice(0, 15).map((f) => {
+    const expected = 10 ** (fit.intercept + fit.slope * Math.log10(f.views));
+    return { ...f, expected, diff: (f.open / expected - 1) * 100 };
+  }).sort((a, b) => b.diff - a.diff);
+  new Chart(document.getElementById('versus'), {
+    type: 'bar',
+    data: {
+      labels: rows.map((r) => r.film),
+      datasets: [{ data: rows.map((r) => r.diff), backgroundColor: rows.map((r) => (r.diff >= 0 ? '#17a398' : '#d1495b')), borderRadius: 4 }],
+    },
+    options: {
+      indexAxis: 'y', maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: 'Opening weekend vs. what trailer views predicted' }, ticks: { callback: (v) => (v > 0 ? '+' : '') + v + '%' } },
+        y: { ticks: { autoSkip: false } },
+      },
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: (c) => {
+          const r = rows[c.dataIndex];
+          return [`${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(0)}% vs. predicted`, `Opened ${dollars(r.open)}; ${millions(r.views)} trailer views predicted ${dollars(r.expected)}`];
+        } } } },
+    },
+  });
+}
+
+function drawScatter(films, fit) {
+  const range = [Math.min(...films.map((f) => f.views)), Math.max(...films.map((f) => f.views))];
+  document.getElementById('scatter-note').textContent =
+    `More trailer views go with bigger openings (r = ${fit.r.toFixed(2)} on log scales), but with wide spread.`;
+  new Chart(document.getElementById('scatter'), {
+    data: {
+      datasets: [
+        { type: 'scatter', data: films.map((f) => ({ x: f.views, y: f.open, film: f.film })), backgroundColor: 'rgba(42,111,219,.6)', pointRadius: 5 },
+        { type: 'line', data: range.map((x) => ({ x, y: 10 ** (fit.intercept + fit.slope * Math.log10(x)) })), borderColor: '#e4572e', borderDash: [6, 4], pointRadius: 0 },
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: (c) => (c.raw.film ? `${c.raw.film}: ${millions(c.raw.x)} views, ${dollars(c.raw.y)} opening` : '') } } },
+      scales: {
+        x: { type: 'logarithmic', title: { display: true, text: 'Total trailer views (log)' }, ticks: { callback: (v) => ([1e6, 1e7, 1e8].includes(v) ? millions(v) : '') } },
+        y: { type: 'logarithmic', title: { display: true, text: 'Opening weekend (log)' }, ticks: { callback: (v) => ([1e7, 1e8].includes(v) ? dollars(v) : '') } },
+      },
+    },
+  });
+}
+
+// Turns films.php's rows (one per trailer) into one row per film: its two most-viewed trailers
+// added together. MySQL sends every number as text, so they're converted here.
+function filmsFromRows(rows) {
+  const byFilm = {};
+  rows.forEach((r) => {
+    const t = { views: +r.views, likes: +r.likes, dislikes: +r.dislikes, comments: +r.comments, days: +r.days };
+    (byFilm[r.film] ??= { film: r.film, open: +r.open, dom: +r.dom, all: [] }).all.push(t);
+  });
+  return Object.values(byFilm).map((f) => {
+    const top = f.all.sort((a, b) => b.views - a.views).slice(0, 2);
+    const sum = (k) => top.reduce((n, t) => n + t[k], 0);
+    return withDerived({ film: f.film, trailers: top.length, views: sum('views'), likes: sum('likes'), dislikes: sum('dislikes'), comments: sum('comments'), days: sum('days'), open: f.open, dom: f.dom });
+  }).sort((a, b) => b.open - a.open);
+}
+
+// Turns trajectories.php's rows (one per trailer per day) into one line per trailer, counting
+// days from the first day it trended, most-viewed trailer first.
+function trajectoriesFromRows(rows) {
+  const byVideo = {};
+  rows.forEach((r) => (byVideo[r.video_id] ??= { title: r.title, days: [] }).days.push({ date: new Date(r.trending_date), views: +r.views }));
+  return Object.values(byVideo).map((v) => {
+    v.days.sort((a, b) => a.date - b.date);
+    const first = v.days[0].date;
+    return { title: v.title, points: v.days.map((d) => ({ day: Math.round((d.date - first) / 86400000), views: d.views })) };
+  }).sort((a, b) => Math.max(...b.points.map((p) => p.views)) - Math.max(...a.points.map((p) => p.views)));
+}
+
+// Runs once both data calls are done.
+function output(films, trajectories) {
+  $('#status').text('');
+  drawTop(films);
+  drawTrajectories(trajectories);
+  const fit = logFit(films);
+  drawVersus(films, fit);
+  drawScatter(films, fit);
+  sortableTable(document.getElementById('films-table'), [
+    ['film', 'Film'], ['trailers', 'Trailers'], ['views', 'Trailer views'], ['likes', 'Likes'], ['dislikes', 'Dislikes'],
+    ['comments', 'Comments'], ['days', 'Days trending'], ['like_rate', 'Likes/100 views'], ['open', 'Opening weekend ($)'],
+    ['dom', 'Domestic total ($)'], ['legs', 'Legs'],
+  ], films);
+  sortableTable(document.getElementById('traj-table'), [['title', 'Trailer'], ['day', 'Day'], ['views', 'Views']],
+    trajectories.flatMap((t) => t.points.map((p) => ({ title: t.title, ...p }))));
+}
+
+// If a PHP file printed an error instead of JSON, show what it said.
+function parse(data, url) {
+  try {
+    return JSON.parse(data);
+  } catch (e) {
+    throw new Error(`${url} didn't send JSON. It said: ${String(data).replace(/<[^>]+>/g, ' ').slice(0, 300)}`);
+  }
+}
+</script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+// place ajax load here: both data APIs, then output() once both are back.
+$.when(
+  $.ajax({ url: DATA.films, type: "GET", dataType: "text" }),
+  $.ajax({ url: DATA.trajectories, type: "GET", dataType: "text" })
+).done(function (filmsResponse, trajectoriesResponse) {
+  try {
+    const filmRows = parse(filmsResponse[0], DATA.films);
+    const dayRows = parse(trajectoriesResponse[0], DATA.trajectories);
+    console.log("dumping contents of imported film rows", filmRows);
+    console.log("dumping contents of imported trajectory rows", dayRows);
+    output(filmsFromRows(filmRows), trajectoriesFromRows(dayRows));
+  } catch (e) {
+    $('#status').addClass('error').text(e.message);
+  }
+}).fail(function (xhr) {
+  $('#status').addClass('error').text(`Couldn't load the data (${xhr.status} ${xhr.statusText}). Check that films.php and trajectories.php are in the same folder as this page on the server.`);
+});
+</script>
+</body>
+</html>
