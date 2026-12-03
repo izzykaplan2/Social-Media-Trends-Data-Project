@@ -23,6 +23,10 @@
   th { cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--bg); }
   th[aria-sort]::after { content: attr(data-arrow); color: var(--muted); }
   .error { color: var(--down); }
+  .search { display: flex; gap: 8px; margin: 12px 0 4px; }
+  .search input { flex: 1; max-width: 420px; padding: 8px 10px; font: inherit; border: 1px solid var(--line); border-radius: 6px; }
+  .search button { padding: 8px 14px; font: inherit; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+  td.up { color: var(--up); } td.down { color: var(--down); }
   footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
 </style>
 </head>
@@ -33,7 +37,7 @@
   <p id="status">Loading . . .</p>
 
   <h2>Most-viewed trailers</h2>
-  <p>The 10 films whose trailers got the most views on YouTube trending (a film's trailers added together), next to how the film opened.</p>
+  <p>The 10 films whose trailers got the most views on YouTube trending (a film's trailers added together), next to its domestic box office.</p>
   <div class="chart"><canvas id="top"></canvas></div>
 
   <h2>Trailer view trajectories</h2>
@@ -41,17 +45,26 @@
   <div class="chart"><canvas id="lines"></canvas></div>
 
   <h2>Did the hype sell tickets?</h2>
-  <p>The 15 films with the most trailer views: how each one opened compared with what its trailer views predicted (the trend line in the chart below). Green beat the prediction, red fell short.</p>
+  <p>The 15 films with the most trailer views: how each one did at the domestic box office compared with what its trailer views predicted (the trend line in the chart below). Green beat the prediction, red fell short.</p>
   <div class="chart tall"><canvas id="versus"></canvas></div>
 
-  <h2>Trailer views vs. opening weekend</h2>
-  <p id="scatter-note">More trailer views go with bigger openings, but with wide spread.</p>
+  <h2>Search a film</h2>
+  <p>Test the search: type part of a film title to see its trailer views next to its domestic box office and what its trailer views predicted (same trend line as the chart above).</p>
+  <form class="search" id="film-search" role="search">
+    <input id="film-query" type="search" placeholder="e.g. Rampage or Deadpool" aria-label="Film title" aria-controls="search-table">
+    <button type="submit">Search</button>
+  </form>
+  <p id="search-status" role="status"></p>
+  <div class="table-wrap"><table id="search-table"></table></div>
+
+  <h2>Trailer views vs. domestic box office</h2>
+  <p id="scatter-note">More trailer views go with bigger domestic grosses, but with wide spread.</p>
   <div class="chart"><canvas id="scatter"></canvas></div>
 
-  <details>
-    <summary>Data: films (YouTube trailers + 2018 domestic box office)</summary>
-    <div class="table-wrap"><table id="films-table"></table></div>
-  </details>
+  <h2>Top-grossing films, relative to their trailers</h2>
+  <p>The films that made the most at the domestic box office, highest first, and how many dollars each earned for every trailer view.</p>
+  <div class="chart"><canvas id="per-view"></canvas></div>
+
   <details>
     <summary>Data: trailer view trajectories</summary>
     <div class="table-wrap"><table id="traj-table"></table></div>
@@ -125,7 +138,7 @@ function drawTop(films) {
       plugins: { legend: { display: false },
         tooltip: { callbacks: { label: (c) => {
           const f = rows[c.dataIndex];
-          return `${millions(f.views)} views across ${f.trailers} trailer${f.trailers === 1 ? '' : 's'} · ${dollars(f.open)} opening`;
+          return `${millions(f.views)} views across ${f.trailers} trailer${f.trailers === 1 ? '' : 's'} · ${dollars(f.open)} domestic`;
         } } } },
     },
   });
@@ -170,13 +183,40 @@ function drawVersus(films, fit) {
     options: {
       indexAxis: 'y', maintainAspectRatio: false,
       scales: {
-        x: { title: { display: true, text: 'Opening weekend vs. what trailer views predicted' }, ticks: { callback: (v) => (v > 0 ? '+' : '') + v + '%' } },
+        x: { title: { display: true, text: 'Domestic gross vs. what trailer views predicted' }, ticks: { callback: (v) => (v > 0 ? '+' : '') + v + '%' } },
         y: { ticks: { autoSkip: false } },
       },
       plugins: { legend: { display: false },
         tooltip: { callbacks: { label: (c) => {
           const r = rows[c.dataIndex];
-          return [`${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(0)}% vs. predicted`, `Opened ${dollars(r.open)}; ${millions(r.views)} trailer views predicted ${dollars(r.expected)}`];
+          return [`${r.diff >= 0 ? '+' : ''}${r.diff.toFixed(0)}% vs. predicted`, `Made ${dollars(r.open)} domestic; ${millions(r.views)} trailer views predicted ${dollars(r.expected)}`];
+        } } } },
+    },
+  });
+}
+
+// Top-grossing films in gross order (labels carry the gross), bar = domestic dollars per trailer
+// view, so a short bar is a film that grossed little for the attention its trailers got.
+function drawPerView(films) {
+  const rows = [...films].sort((a, b) => b.open - a.open).slice(0, 10).map((f) => ({ ...f, per: f.open / f.views }));
+  new Chart(document.getElementById('per-view'), {
+    type: 'bar',
+    data: {
+      labels: rows.map((r) => `${r.film} (${dollars(r.open)})`),
+      datasets: [{ data: rows.map((r) => r.per), backgroundColor: '#17a398', borderRadius: 4 }],
+    },
+    options: {
+      indexAxis: 'y', maintainAspectRatio: false,
+      scales: {
+        // log scale: dollars per view runs from a few dollars to thousands between films
+        x: { type: 'logarithmic', title: { display: true, text: 'Domestic gross per trailer view (log)' },
+             ticks: { callback: (v) => ([1, 10, 100, 1000, 10000].includes(v) ? '$' + v.toLocaleString() : '') } },
+        y: { ticks: { autoSkip: false } },
+      },
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: (c) => {
+          const r = rows[c.dataIndex];
+          return [`$${r.per.toFixed(2)} per trailer view`, `${dollars(r.open)} domestic from ${millions(r.views)} trailer views`];
         } } } },
     },
   });
@@ -185,7 +225,7 @@ function drawVersus(films, fit) {
 function drawScatter(films, fit) {
   const range = [Math.min(...films.map((f) => f.views)), Math.max(...films.map((f) => f.views))];
   document.getElementById('scatter-note').textContent =
-    `More trailer views go with bigger openings (r = ${fit.r.toFixed(2)} on log scales), but with wide spread.`;
+    `More trailer views go with bigger domestic grosses (r = ${fit.r.toFixed(2)} on log scales), but with wide spread.`;
   new Chart(document.getElementById('scatter'), {
     data: {
       datasets: [
@@ -196,10 +236,10 @@ function drawScatter(films, fit) {
     options: {
       maintainAspectRatio: false,
       plugins: { legend: { display: false },
-        tooltip: { callbacks: { label: (c) => (c.raw.film ? `${c.raw.film}: ${millions(c.raw.x)} views, ${dollars(c.raw.y)} opening` : '') } } },
+        tooltip: { callbacks: { label: (c) => (c.raw.film ? `${c.raw.film}: ${millions(c.raw.x)} views, ${dollars(c.raw.y)} domestic` : '') } } },
       scales: {
         x: { type: 'logarithmic', title: { display: true, text: 'Total trailer views (log)' }, ticks: { callback: (v) => ([1e6, 1e7, 1e8].includes(v) ? millions(v) : '') } },
-        y: { type: 'logarithmic', title: { display: true, text: 'Opening weekend (log)' }, ticks: { callback: (v) => ([1e7, 1e8].includes(v) ? dollars(v) : '') } },
+        y: { type: 'logarithmic', title: { display: true, text: 'Domestic gross (log)' }, ticks: { callback: (v) => ([1e7, 1e8].includes(v) ? dollars(v) : '') } },
       },
     },
   });
@@ -233,18 +273,50 @@ function trajectoriesFromRows(rows) {
 }
 
 // Runs once both data calls are done.
+// Search tool: filters the films already loaded from films.php and builds a table of the matches.
+// Cells are filled with textContent, so titles from the database are shown as plain text.
+function setupSearch(films, fit) {
+  const form = document.getElementById('film-search');
+  const input = document.getElementById('film-query');
+  const status = document.getElementById('search-status');
+  const table = document.getElementById('search-table');
+  const columns = ['Film', 'Trailers', 'Trailer views', 'Domestic gross', 'Predicted from views', 'Vs. predicted'];
+
+  const run = () => {
+    const needle = input.value.trim().toLowerCase();
+    table.innerHTML = '';
+    if (needle === '') { status.textContent = 'Enter part of a film title.'; return; }
+    const rows = films.filter((f) => f.film.toLowerCase().includes(needle)).map((f) => {
+      const expected = 10 ** (fit.intercept + fit.slope * Math.log10(f.views));
+      return { ...f, expected, diff: (f.open / expected - 1) * 100 };
+    }).sort((a, b) => b.views - a.views);
+    if (rows.length === 0) { status.textContent = `No films in the data match "${input.value.trim()}".`; return; }
+    status.textContent = `${rows.length} matching film${rows.length === 1 ? '' : 's'}, most trailer views first.`;
+
+    const head = table.createTHead().insertRow();
+    columns.forEach((label) => { const th = document.createElement('th'); th.textContent = label; head.appendChild(th); });
+    const body = table.createTBody();
+    rows.forEach((r) => {
+      const tr = body.insertRow();
+      [r.film, r.trailers, r.views.toLocaleString(), dollars(r.open), dollars(r.expected)].forEach((v) => { tr.insertCell().textContent = v; });
+      const cell = tr.insertCell();
+      cell.textContent = (r.diff >= 0 ? '+' : '') + r.diff.toFixed(0) + '%';
+      cell.className = r.diff >= 0 ? 'up' : 'down';
+    });
+  };
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+}
+
 function output(films, trajectories) {
   $('#status').text('');
   drawTop(films);
   drawTrajectories(trajectories);
   const fit = logFit(films);
   drawVersus(films, fit);
+  setupSearch(films, fit);
   drawScatter(films, fit);
-  sortableTable(document.getElementById('films-table'), [
-    ['film', 'Film'], ['trailers', 'Trailers'], ['views', 'Trailer views'], ['likes', 'Likes'], ['dislikes', 'Dislikes'],
-    ['comments', 'Comments'], ['days', 'Days trending'], ['like_rate', 'Likes/100 views'], ['open', 'Opening weekend ($)'],
-    ['dom', 'Domestic total ($)'], ['legs', 'Legs'],
-  ], films);
+  drawPerView(films);
   sortableTable(document.getElementById('traj-table'), [['title', 'Trailer'], ['day', 'Day'], ['views', 'Views']],
     trajectories.flatMap((t) => t.points.map((p) => ({ title: t.title, ...p }))));
 }

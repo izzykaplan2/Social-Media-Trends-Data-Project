@@ -65,7 +65,7 @@
           <input id="search-query" type="search" name="search" placeholder="Search the dataset, e.g. Rampage or Deadpool" aria-describedby="search-help" aria-controls="results">
           <button type="submit">Search</button>
         </form>
-        <p id="search-help">Search trailer titles in our collected dataset. Up to 50 matching snapshot records, ordered by views.</p>
+        <p id="search-help">Search trailer titles in our collected dataset. Up to 50 matching trailers, ordered by views.</p>
         <p id="search-status" role="status" aria-atomic="true"></p>
         <noscript><p>Enable JavaScript to search the trailer dataset.</p></noscript>
       </section>
@@ -140,13 +140,13 @@
 
     const output = function() {
       if (data.length == 0) {
-        $("#search-status").text("No matching trailer records found.");
+        $("#search-status").text("No matching trailers found.");
         return;
       }
 
       let table = $("<table>");
-      table.append("<caption>Matching trailer snapshots — ordered by views</caption>");
-      table.append("<thead><tr><th scope='col'>Trailer</th><th scope='col'>Channel</th><th scope='col'>Views</th><th scope='col'>Likes</th><th scope='col'>Comments</th><th scope='col'>Trending date (YY.DD.MM)</th></tr></thead>");
+      table.append("<caption>Matching trailers — ordered by views</caption>");
+      table.append("<thead><tr><th scope='col'>Trailer</th><th scope='col'>Channel</th><th scope='col'>Views</th><th scope='col'>Likes</th><th scope='col'>Comments</th><th scope='col'>Last trending date (YY.DD.MM)</th></tr></thead>");
       let rows = $("<tbody>");
 
       for (let i = 0; i < data.length; i++) {
@@ -165,7 +165,7 @@
       let container = $("<div class='table-wrap' tabindex='0' role='region' aria-label='Trailer search results'>");
       container.append(table);
       $("#results").append(container);
-      $("#search-status").text("Showing " + data.length + " matching snapshot records below, up to 50. A video can appear on several trending dates.");
+      $("#search-status").text("Showing " + data.length + " matching trailer" + (data.length == 1 ? "" : "s") + " below, up to 50. Each trailer appears once, with its highest view count.");
     };
 
     // Box office totals for films matching the same search, from the separate box office database.
