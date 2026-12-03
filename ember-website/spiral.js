@@ -1,6 +1,7 @@
 // Home page, following Bua's sketch:
 // 1. Loading screen: popcorn bucket fills to show progress.
-// 2. Scroll: an ember wash sweeps right to left from the hero to the trending page, then the top 6 trailer cards spin up a film-strip spine.
+// 2. Scroll: an ember wash sweeps right to left from the hero to the trending page, then the top 6 trailer cards turn on a 3D ring
+//    in front of a see-through film-reel ribbon (inspired by the ring gallery on photoyoshi.com).
 // 3. The cards combine into a YouTube-style grid with search, ranking chips and a Next arrow.
 // Live rows come from ../api/top-trailers.php. If that can't be reached, labelled sample cards show instead.
 (function () {
@@ -9,7 +10,8 @@
   const wrap = $('spiral'), stage = $('spiral-stage');
   if (!wrap || !stage) return;
   const intro = $('spiral-intro'), gridTitle = $('spiral-grid-title');
-  const spine = stage.querySelector('.spine');
+  const reel = stage.querySelector('.reel');
+  let reelFrames = [];
   const sourceNote = $('spiral-source');
   const wipe = $('ember-wipe'), wipeBand = wipe && wipe.firstElementChild;
   const hero = document.querySelector('.hero');
@@ -124,8 +126,10 @@
     if ((loaded && t > MIN_MS && landed >= slots.length - 2) || t > MAX_MS) return finishLoader();
     requestAnimationFrame(tickLoader);
   }
+  let seenLoader = false;
+  try { seenLoader = sessionStorage.getItem('ember-entered') === '1'; sessionStorage.setItem('ember-entered', '1'); } catch (e) {}
   if (loader) {
-    if (reduceMotion.matches) { loader.remove(); }
+    if (reduceMotion.matches || seenLoader) { loader.remove(); }
     else {
       loader.setAttribute('aria-busy', 'true');
       document.fonts && document.fonts.ready.then(() => setTarget(40));
@@ -141,6 +145,29 @@
   function popcornBadge(n) {
     // Each rank gets its own piece of popcorn from the artwork, with the number on top.
     return `<img src="assets/popcorn/kernel-${String(n).padStart(2, '0')}.png" alt=""><span>${n}</span>`;
+  }
+
+  // Film-reel ribbon: a long, see-through strip of frames that flows around the ring behind the cards.
+  const REEL_FRAMES = 20;
+  function buildReel() {
+    if (!reel) return;
+    reel.textContent = '';
+    reelFrames = [];
+    for (let k = 0; k < REEL_FRAMES; k++) {
+      const f = document.createElement('div');
+      f.className = 'reel-frame';
+      const t = rows[k % Math.max(1, rows.length)];
+      if (t && t.video_id && /^[\w-]{6,20}$/.test(t.video_id)) {
+        const img = document.createElement('img');
+        img.src = 'https://i.ytimg.com/vi/' + t.video_id + '/mqdefault.jpg';
+        img.alt = ''; img.loading = 'lazy';
+        f.append(img);
+      } else {
+        f.style.setProperty('--hue', String(30 + (k * 37) % 80));
+      }
+      reel.append(f);
+      reelFrames.push(f);
+    }
   }
 
   function build(data, isSample) {
@@ -173,6 +200,7 @@
       return el;
     });
 
+    buildReel();
     sourceNote.textContent = isSample
       ? 'Sample data: the database feed isn’t reachable from here, so these numbers are invented.'
       : 'Engagement = (likes + comments) ÷ views. Trailers with 1M+ views from our YouTube trending dataset.';
@@ -234,15 +262,31 @@
     const listW = W * 0.92, listH = Math.max(56, Math.min(100, (H - headRoom - footRoom - gap * (nrows - 1)) / nrows));
     const asList = narrow;
     if (asList) cardH = listH;
-    const R = Math.min(W * 0.62, 900);
-    const bigW = Math.min(W * 0.44, 520, W - 64), bigH = bigW * 0.5625 + infoH;
+    const R = Math.min(W * (narrow ? 0.62 : 0.4), 640);   // ring radius
+    const tilt = H * (narrow ? 0.06 : 0.1);                 // ring seen from a little above: the far side sits higher
+    const bigW = Math.min(W * (narrow ? 0.5 : 0.3), 440, W - 64), bigH = bigW * 0.5625 + infoH;
     const spin = ease(clamp(p / 0.6));
     // Sidebar docks on wide screens once the grid forms, like YouTube's home page.
     const cx = (W + dock * tt) / 2, cy = H / 2;
     const gridTop = narrow ? headRoom + (H - headRoom - footRoom - (nrows * cardH + (nrows - 1) * gap)) / 2 : headRoom;
 
     intro.style.opacity = 1 - tt;
-    spine.style.opacity = 1 - tt;
+    // Ribbon: frames ride a slightly larger ring, drifting a bit faster than the cards, with a slow wave.
+    if (reelFrames.length) {
+      const Rr = R * 1.05, F = reelFrames.length;
+      const fw = 2 * Rr * Math.sin(Math.PI / F) + 1, fh = fw * 0.8;
+      reel.style.opacity = 1 - tt;
+      reel.style.visibility = tt > 0.98 ? 'hidden' : 'visible';
+      reelFrames.forEach((f, k) => {
+        const a = (k / F) * Math.PI * 2 - spin * Math.PI * 2.6 + 0.3;
+        const c = Math.cos(a), sn = Math.sin(a);
+        const y = cy + c * tilt * 1.2 + H * 0.02 + Math.sin(a * 2 + spin * 5) * H * 0.03 - fh / 2;
+        f.style.width = fw + 'px';
+        f.style.height = fh + 'px';
+        f.style.transform = `translate3d(${cx + sn * Rr - fw / 2}px, ${y}px, ${(c - 1) * Rr}px) rotateY(${a * 180 / Math.PI}deg)`;
+        f.style.opacity = (0.16 + 0.2 * (1 - c) / 2).toFixed(3);   // the far side, seen behind the cards, is the clearest
+      });
+    }
     gridTitle.style.opacity = tt;
     gridTitle.style.visibility = tt > 0.05 ? 'visible' : 'hidden';
     const isGrid = tt > 0.98;
@@ -251,27 +295,26 @@
 
     cards.forEach((el, i) => {
       const rank = +el.dataset.rank;
-      const ang = (rank / N) * Math.PI * 2 - spin * Math.PI * 2;
+      const ang = (rank / N) * Math.PI * 2 - spin * Math.PI * 2;   // one slow turn of the ring; #1 starts and ends at the front
       const c = Math.cos(ang), s = Math.sin(ang);
       const depth = (c + 1) / 2;
-      const frac = ((rank / N) - spin + 1.5) % 1;         // #1 starts at the front and cards rise as you scroll
-      const edge = clamp(Math.min(frac, 1 - frac) * 5);
-      const xr = s * R, yr = (frac - 0.5) * H * 0.85;
-      const sr = lerp(0.7, 1, depth), or = lerp(0.45, 1, depth) * edge;
+      // Ring position: cards face outward, so they thin out to slivers at the sides like the reference.
+      const xr = s * R, yr = c * tilt + H * 0.04, zr = (c - 1) * R, ryr = ang * 180 / Math.PI;
+      const or = c > 0 ? lerp(0.35, 1, c) : lerp(0.35, 0.12, -c);   // back of the ring stays faint
 
       const col = rank % cols, row = Math.floor(rank / cols);
       const gx = (col - (cols - 1) / 2) * (cardW + gap);
       const gy = gridTop + row * (cardH + rowGap) + cardH / 2 - cy;
 
-      const x = lerp(xr, gx, tt), y = lerp(yr, gy, tt);
-      const scale = lerp(sr, 1, tt), opacity = lerp(or, 1, tt);
-      const ry = (1 - tt) * (-s * 30);
+      const x = lerp(xr, gx, tt), y = lerp(yr, gy, tt), z = lerp(zr, 0, tt);
+      const ry = lerp(((ryr + 180) % 360 + 360) % 360 - 180, 0, tt);
+      const opacity = lerp(or, 1, tt);
       const w = lerp(bigW, asList ? listW : cardW, tt), h = lerp(bigH, cardH, tt);
       el.style.width = w + 'px';
       el.style.height = h + 'px';
-      el.style.transform = `translate(${cx + x - w / 2}px, ${cy + y - h / 2}px) rotateY(${ry}deg) scale(${scale})`;
+      el.style.transform = `translate3d(${cx + x - w / 2}px, ${cy + y - h / 2}px, ${z}px) rotateY(${ry}deg)`;
       el.style.opacity = opacity;
-      el.style.zIndex = isGrid ? 10 : Math.round(depth * 100);
+      el.style.zIndex = isGrid ? 10 : 10 + Math.round(depth * 100);
     });
   }
 

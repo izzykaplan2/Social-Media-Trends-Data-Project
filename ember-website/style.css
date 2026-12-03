@@ -840,25 +840,28 @@ td.nowrap, th.nowrap {
     background: radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
 }
 
-.spine {
-    position: absolute;
-    inset: 0 auto 0 50%;
-    width: 110px;
-    margin-left: -55px;
-    background: linear-gradient(90deg in oklch, #070708, oklch(0.2 0.01 260) 50%, #070708);
+.reel { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.reel-frame {
+    position: absolute; top: 0; left: 0;
+    --hue: 40;
+    /* One frame of film: sprocket holes top and bottom, picture in the middle */
+    padding: 9% 3%;
+    border-radius: 3px;
+    background:
+        repeating-linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 5px, transparent 5px 12px) 0 3px / 100% 5% no-repeat,
+        repeating-linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 5px, transparent 5px 12px) 0 calc(100% - 3px) / 100% 5% no-repeat,
+        oklch(0.18 0.01 50 / 0.6);
+    border-inline: 1px solid rgb(255 255 255 / 0.12);
+    backface-visibility: visible;
+    will-change: transform, opacity;
 }
-
-.spine::before, .spine::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 14px;
-    background: repeating-linear-gradient(180deg, #050505 0 22px, transparent 22px 44px);
+.reel-frame::before {
+    content: ''; display: block; height: 100%;
+    background: linear-gradient(135deg in oklch, oklch(0.45 0.12 var(--hue)), oklch(0.25 0.06 calc(var(--hue) + 180)));
+    border-radius: 2px;
 }
-
-.spine::before { left: 12px; }
-.spine::after { right: 12px; }
+.reel-frame img { position: absolute; inset: 9% 3%; width: 94%; height: 82%; object-fit: cover; border-radius: 2px; filter: saturate(0.7); }
+.reel-frame:has(img)::before { display: none; }
 
 .spiral-head {
     position: absolute;
@@ -903,7 +906,7 @@ td.nowrap, th.nowrap {
 .grid-search input {
     flex: 1;
     min-width: 0;
-    min-height: 46px;
+    min-height: 50px;
     padding: 0 16px;
     border: 1px solid var(--surface-border);
     border-radius: 14px;
@@ -917,7 +920,7 @@ td.nowrap, th.nowrap {
 }
 
 .grid-search button {
-    min-height: 46px;
+    min-height: 50px;
     padding: 0 20px;
     border: 0;
     border-radius: 12px;
@@ -1216,3 +1219,6 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
     will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) { .ember-wipe { display: none; } }
+
+.rank-card { backface-visibility: hidden; }   /* cards turning away on the ring do not show mirrored */
+.spiral.is-grid .rank-card { backface-visibility: visible; }
