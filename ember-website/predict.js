@@ -43,37 +43,76 @@
     }
   });
 
-  // ---------- Scene 2: build a trailer (demo score) ----------
-  const studio = $('b-studio'), weeks = $('b-weeks'), len = $('b-len'), sequel = $('b-sequel');
+  // ---------- Scene 2: build a trailer on the slate, then see where it lands in today's top 6 ----------
+  // DEMO: the estimate below uses placeholder weights, and the page says so.
+  const slate = $('slate'); if (!slate) return;
+  const title = $('b-title'), studio = $('b-studio'), rating = $('b-rating'), day = $('b-day');
+  const weeks = $('b-weeks'), len = $('b-len'), sequel = $('b-sequel');
   const chips = [...document.querySelectorAll('#b-genres button')];
-  if (!studio) return;
-  const STUDIO = { big: 6, mid: 2, indie: 0, short: -4 };
+  const list = $('lineup-list'), verdict = $('lineup-verdict'), stick = $('slate-stick');
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  function update() {
-    const w = +weeks.value, l = +len.value;
-    $('o-weeks').textContent = w;
-    $('o-len').textContent = mmss(l);
-    const genres = chips.filter(c => c.getAttribute('aria-pressed') === 'true').length;
-    const parts = [
-      ['Release timing', w >= 3 && w <= 6 ? 8 : w < 3 ? 0 : -4],
-      ['Trailer length', l <= 150 ? 5 : -5],
-      ['Studio', STUDIO[studio.value]],
-      ['Genres', Math.min(genres, 3) * 2]
-    ];
-    if (sequel.checked) parts.push(['Franchise', 6]);
-    const score = Math.max(15, Math.min(95, 50 + parts.reduce((a, p) => a + p[1], 0)));
-    $('b-score').textContent = genres ? score : '--';
-    $('b-range').textContent = genres ? 'out of 100 (demo)' : 'Pick at least one genre';
-    $('b-bar').style.width = (genres ? score : 0) + '%';
-    const d = $('b-drivers'); d.textContent = '';
-    parts.forEach(([k, v]) => {
-      const s = document.createElement('span');
-      s.className = 'driver ' + (v > 0 ? 'up' : v < 0 ? 'down' : '');
-      s.textContent = k + ' ' + (v > 0 ? '+' : '') + v;
-      d.append(s);
-    });
+  const STUDIO = { big: 6, mid: 2, indie: 0, short: -4 }, RATING = { G: -1, PG: 1, 'PG-13': 3, R: 0 };
+  let called = false;
+
+  function score() {
+    const w = +weeks.value, l = +len.value, g = chips.filter(c => c.getAttribute('aria-pressed') === 'true').length;
+    let s = 50 + (w >= 3 && w <= 6 ? 8 : w < 3 ? 0 : -4) + (l <= 150 ? 5 : -5) + STUDIO[studio.value] + RATING[rating.value]
+          + (/Thursday|Friday/.test(day.value) ? 3 : 0) + Math.min(g, 3) * 2 + (sequel.checked ? 6 : 0);
+    return Math.max(15, Math.min(95, s));
   }
-  chips.forEach(c => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); update(); }));
-  [studio, weeks, len, sequel].forEach(el => el.addEventListener('input', update));
-  update();
+  function top() {
+    const t = window.emberTop;
+    return t && t.rows.length ? t.rows : [];
+  }
+  function render() {
+    const rows = top().map(r => ({ ...r, yours: false }));
+    if (!rows.length) return;
+    const lo = Math.min(...rows.map(r => r.eng)), hi = Math.max(...rows.map(r => r.eng));
+    if (called) {
+      // Map the 15-95 demo score onto a little past the top 6's own range, so a trailer can land anywhere in it.
+      const eng = lo * 0.7 + (score() - 15) / 80 * (hi * 1.15 - lo * 0.7);
+      rows.push({ title: title.value.trim() || 'Untitled film', eng, yours: true });
+    }
+    rows.sort((a, b) => b.eng - a.eng);
+    const max = rows[0].eng;
+    // FLIP: remember where rows were, rebuild, then glide them from old to new spots.
+    const before = new Map([...list.children].map(li => [li.dataset.key, li.getBoundingClientRect().top]));
+    list.textContent = '';
+    rows.forEach((r, i) => {
+      const li = document.createElement('li');
+      li.dataset.key = r.yours ? '__yours' : r.title;
+      if (r.yours) li.className = 'is-yours';
+      li.innerHTML = '<span class="lu-rank"></span><span class="lu-title"></span><span class="lu-eng"></span><span class="lu-bar"><i></i></span>';
+      li.querySelector('.lu-rank').textContent = String(i + 1).padStart(2, '0');
+      li.querySelector('.lu-title').textContent = r.title;
+      li.querySelector('.lu-eng').textContent = (r.eng * 100).toFixed(1) + '%';
+      li.querySelector('.lu-bar i').style.width = (r.eng / max * 100) + '%';
+      list.append(li);
+    });
+    [...list.children].forEach(li => {
+      const was = before.get(li.dataset.key), now = li.getBoundingClientRect().top;
+      if (was == null) { li.animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
+      if (was !== now) li.animate([{ transform: `translateY(${was - now}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+    if (called) {
+      const i = rows.findIndex(r => r.yours), name = rows[i].title;
+      verdict.textContent = i === 0 ? `${name} would top today’s list.`
+        : i === rows.length - 1 ? `${name} would land just below today’s top 6.`
+        : `${name} would land at #${i + 1}, between ${rows[i - 1].title} and ${rows[i + 1].title}.`;
+    }
+  }
+  function sync() {
+    $('o-weeks').textContent = weeks.value;
+    $('o-len').textContent = mmss(+len.value);
+    if (called) render();
+  }
+  chips.forEach(c => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); sync(); }));
+  [title, studio, rating, day, weeks, len, sequel].forEach(el => el.addEventListener('input', sync));
+  slate.addEventListener('submit', e => {
+    e.preventDefault();
+    stick.classList.remove('snap'); void stick.offsetWidth; stick.classList.add('snap');
+    setTimeout(() => { called = true; render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+  });
+  addEventListener('ember:top', render);
+  sync(); render();
 })();

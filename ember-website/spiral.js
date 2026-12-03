@@ -231,6 +231,9 @@
     });
 
     wrap.classList.toggle('is-sample', isSample);
+    // Share the top 6 with the Build a trailer lineup (predict.js).
+    window.emberTop = { rows: rows.map(r => ({ title: r.title, eng: r.eng })), isSample };
+    dispatchEvent(new CustomEvent('ember:top'));
     setTarget(100);
     loaded = true;
         sortBy('eng');

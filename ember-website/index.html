@@ -117,27 +117,34 @@
         </div>
 
         <div class="scene scene-build" aria-labelledby="scene2-title">
-          <div class="clap" aria-hidden="true"><span>Take 1 · Build a trailer</span></div>
           <p class="scene-label">Scene 2 · What if</p>
           <h3 id="scene2-title">Build a trailer</h3>
-          <div class="build-grid">
-            <div class="field"><label for="b-title">Film title</label><input id="b-title" type="text" value="Untitled film"></div>
-            <div class="field"><label for="b-studio">Studio</label>
-              <select id="b-studio"><option value="big">Major studio</option><option value="mid" selected>Mid-size studio</option><option value="indie">Independent</option><option value="short">Short film / solo creator</option></select></div>
-            <div class="field"><label for="b-weeks">Weeks before release <output id="o-weeks">4</output></label><input id="b-weeks" type="range" min="0" max="12" value="4"></div>
-            <div class="field"><label for="b-len">Trailer length <output id="o-len">2:10</output></label><input id="b-len" type="range" min="30" max="180" value="130"></div>
-            <div class="field"><label for="b-rating">Rating</label><select id="b-rating"><option>G</option><option>PG</option><option selected>PG-13</option><option>R</option></select></div>
-            <div class="field"><label for="b-day">Publish day</label><select id="b-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
-            <fieldset class="field field-wide"><legend>Genres</legend>
-              <div class="genre-chips" id="b-genres">
-                <button type="button" aria-pressed="true">Action</button><button type="button" aria-pressed="false">Comedy</button><button type="button" aria-pressed="false">Horror</button><button type="button" aria-pressed="false">Drama</button><button type="button" aria-pressed="false">Animation</button><button type="button" aria-pressed="false">Sci-Fi</button>
-              </div></fieldset>
-            <label class="field-wide toggle"><input id="b-sequel" type="checkbox"> Sequel or part of a franchise</label>
-          </div>
-          <div class="build-live">
-            <div class="score-box"><p class="score" id="b-score">--</p><p class="score-sub" id="b-range"></p><div class="score-bar"><span id="b-bar"></span></div></div>
-            <div><p class="scene-label">What moves the score</p><div id="b-drivers" class="drivers"></div>
-              <p class="demo-note">Demo score: a placeholder formula to try the idea, not a trained model yet. The real score will come from past trailers in our dataset.</p></div>
+          <p class="build-intro">Fill in the slate, call action, and see where your trailer lands against today’s top 6.</p>
+          <div class="build-stage">
+            <form class="slate" id="slate">
+              <div class="slate-stick" id="slate-stick" aria-hidden="true"></div>
+              <div class="slate-board">
+                <label class="slate-row slate-title"><span>Production</span><input id="b-title" type="text" value="Untitled film" maxlength="40" autocomplete="off"></label>
+                <div class="slate-grid">
+                  <label class="slate-row"><span>Studio</span><select id="b-studio"><option value="big">Major</option><option value="mid" selected>Mid-size</option><option value="indie">Indie</option><option value="short">Solo creator</option></select></label>
+                  <label class="slate-row"><span>Rating</span><select id="b-rating"><option>G</option><option>PG</option><option selected>PG-13</option><option>R</option></select></label>
+                  <label class="slate-row"><span>Length <output id="o-len">2:10</output></span><input id="b-len" type="range" min="30" max="180" step="5" value="130"></label>
+                  <label class="slate-row"><span>Weeks out <output id="o-weeks">4</output></span><input id="b-weeks" type="range" min="0" max="12" value="4"></label>
+                  <label class="slate-row"><span>Drops on</span><select id="b-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option selected>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+                  <label class="slate-row slate-check"><span>Franchise</span><input id="b-sequel" type="checkbox"></label>
+                </div>
+                <fieldset class="slate-row slate-genres"><legend>Genre</legend>
+                  <div class="genre-chips" id="b-genres"><button type="button" aria-pressed="true">Action</button><button type="button" aria-pressed="false">Comedy</button><button type="button" aria-pressed="false">Horror</button><button type="button" aria-pressed="false">Drama</button><button type="button" aria-pressed="false">Animation</button><button type="button" aria-pressed="false">Sci-Fi</button></div>
+                </fieldset>
+              </div>
+              <button class="action-btn" type="submit">Action</button>
+            </form>
+            <div class="lineup" id="lineup">
+              <p class="scene-label">Where it lands</p>
+              <p class="lineup-verdict" id="lineup-verdict" aria-live="polite">Call action to drop your trailer into today’s top 6.</p>
+              <ol class="lineup-list" id="lineup-list"></ol>
+              <p class="demo-note">Demo estimate: a placeholder formula, not a trained model yet. The real one will come from past trailers in our dataset.</p>
+            </div>
           </div>
         </div>
       </section>
