@@ -1333,3 +1333,15 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 .film-track li { width: 96px; height: 54px; padding: 0; margin: 0 6px; border: 1px solid rgb(255 232 223 / 0.22); border-radius: 4px; background: rgb(5 5 5 / 0.35); }
 .film-track { animation-duration: 60s; }
 @media (max-width: 700px) { .film-track li { width: 72px; height: 40px; } }
+/* The reel runs out (scroll-driven): plain film stock in charcoal and cream. As you scroll from the top 6 to Predict,
+   the strip slides left and stops on one last empty frame, lit in cream: the slot for your trailer. */
+.film-strip {
+    background:
+        radial-gradient(circle at 50% 50%, rgb(255 232 223 / 0.5) 3px, transparent 3.5px) 0 5px / 22px 10px repeat-x,
+        radial-gradient(circle at 50% 50%, rgb(255 232 223 / 0.5) 3px, transparent 3.5px) 0 calc(100% - 5px) / 22px 10px repeat-x,
+        #15110f;
+    border-block: 1px solid rgb(255 232 223 / 0.1);
+}
+.film-track { animation: none; will-change: transform; }
+.film-track li { border-color: rgb(255 232 223 / 0.14); background: rgb(255 232 223 / 0.03); transition: background .4s, box-shadow .4s, border-color .4s; }
+.film-track li.frame-last.is-lit { background: rgb(255 232 223 / 0.9); border-color: #ffe8df; box-shadow: 0 0 40px rgb(255 232 223 / 0.35); }
