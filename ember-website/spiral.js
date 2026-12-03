@@ -11,7 +11,6 @@
   if (!wrap || !stage) return;
   const intro = $('spiral-intro'), gridTitle = $('spiral-grid-title');
   const reel = stage.querySelector('.reel');
-  const sourceNote = $('spiral-source');
   const wipe = $('ember-wipe'), wipeBand = wipe && wipe.firstElementChild;
   const hero = document.querySelector('.hero');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -231,9 +230,6 @@
       return el;
     });
 
-    sourceNote.textContent = isSample
-      ? 'Sample data: the database feed isn’t reachable from here, so these numbers are invented.'
-      : 'Engagement = (likes + comments) ÷ views. Trailers with 1M+ views from our YouTube trending dataset.';
     wrap.classList.toggle('is-sample', isSample);
     setTarget(100);
     loaded = true;
@@ -269,7 +265,7 @@
   function layout(p) {
     const N = cards.length;
     if (!N) return;
-    const W = stage.clientWidth, H = stage.clientHeight;
+    const W = stage.clientWidth, H = Math.min(stage.clientHeight, window.innerHeight);   // spiral uses the screen height
     const narrow = W < 700;
     const cols = narrow ? 1 : 3;          // phones: one-column list, like YouTube search results
     const nrows = Math.ceil(N / cols);
@@ -279,15 +275,21 @@
     // Sidebar opens by itself once the grid forms (like landing on YouTube's home page).
     const dock = window.emberSide ? window.emberSide.update(tt, W) : 0;
     const GW = W - dock;                         // width left for the grid
-    const gap = narrow ? 8 : (GW > 1100 ? 80 : GW > 900 ? 48 : 32);   // Bua's Figma: 80px between cards at 1440
-    const rowGap = narrow ? gap : Math.min(gap, 43);
+    const gap = narrow ? 8 : (GW > 1100 ? 56 : 40);
+    const rowGap = narrow ? gap : 56;
     // Bua's Figma (1440): heading, search, chips, then the cards start 360px down with room for the note.
-    const headRoom = narrow ? 272 + headerH - 16 : Math.min(360, 288 + headerH, H * 0.4);
+    const headRoom = narrow ? 272 + headerH - 16
+      : gridTitle.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 48;   // 48px under the chips
     const footRoom = narrow ? 72 : 30;        // Next arrow sits in the corner, clear of the cards (as in Figma)
     const infoH = narrow ? 76 : 75;           // Figma card: 300 x 244, picture 169 + info 75
-    const cardW = Math.min(300, (GW * 0.92 - gap * (cols - 1)) / cols,
-      ((H - headRoom - footRoom - rowGap * (nrows - 1)) / nrows - infoH) / 0.5625);
+    // Desktop: cards sized by width only (roomier, like Bua's Figma); the stage grows taller if the grid needs it.
+    const cardW = narrow ? 0 : Math.min(380, (GW * 0.9 - gap * (cols - 1)) / cols);
     let cardH = cardW * 0.5625 + infoH;
+    if (!narrow) {
+      const need = Math.ceil(headRoom + nrows * cardH + (nrows - 1) * rowGap + 110);
+      const hpx = Math.max(window.innerHeight, need) + 'px';
+      if (stage.style.height !== hpx) stage.style.height = hpx;
+    } else if (stage.style.height) stage.style.height = '';
     // Phones: wide list rows (thumbnail left, info right) sized to fit all six under the search bar.
     const listW = W * 0.92, listH = Math.max(56, Math.min(100, (H - headRoom - footRoom - gap * (nrows - 1)) / nrows));
     const asList = narrow;

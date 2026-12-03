@@ -780,7 +780,7 @@ td.nowrap, th.nowrap {
 .loader-panel {
     display: grid;
     justify-items: center;
-    gap: 14px;
+    gap: 20px;
 }
 
 .loader.is-done {
@@ -1199,3 +1199,6 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 }
 @media (prefers-reduced-motion: reduce) { .ember-wipe { display: none; } }
 
+
+/* Home page uses the full screen width so the spiral and grid have room */
+.site.site-wide { max-width: none; }
