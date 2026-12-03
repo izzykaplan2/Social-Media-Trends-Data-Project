@@ -58,3 +58,8 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000. (Charts need a server — opening the HTML file directly blocks the JSON.)
+
+## Milestone 3
+
+- **`ember-website-milestone3/`** is the Milestone 3 version: an exact copy of Jacqueline's EMBER build from `main` (commit 6fdfecc), labelled "Milestone 3" in its footer. Nothing else in it is changed.
+- **`ember-website/`** on the `bua/milestone-3` branch holds Bua's in-progress redesign (home spiral, predict section, About page, Analytics restyle). It is not merged into `main`.
