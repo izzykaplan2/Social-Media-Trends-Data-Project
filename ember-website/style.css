@@ -1298,3 +1298,10 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
         radial-gradient(62% 27% at 50% 70% in oklch, rgb(72 0 164 / 0.4), rgb(72 0 164 / 0.12) 55%, rgb(72 0 164 / 0) 100%),
         radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
 }
+/* Smaller search bar and sort chips over the grid (outer radius 12, button inset 4px -> inner radius 8). */
+.spiral-grid-title { gap: 10px; }
+.grid-search { width: min(560px, 100%); gap: 6px; }
+.grid-search input { min-height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; }
+.grid-search button { min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; }
+.sort-chips { gap: 6px; }
+.sort-chips button { min-height: 28px; padding: 0 10px; border-radius: 8px; font-size: 11px; }
