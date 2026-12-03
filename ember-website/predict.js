@@ -53,7 +53,6 @@
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   const STUDIO = { big: 6, mid: 2, indie: 0, short: -4 }, RATING = { G: -1, PG: 1, 'PG-13': 3, R: 0 };
   const called = true;   // the ranking is live from the start; no Action button
-  let snapTimer;
 
   function score() {
     const w = +weeks.value, l = +len.value, g = chips.filter(c => c.getAttribute('aria-pressed') === 'true').length;
@@ -76,8 +75,6 @@
     }
     rows.sort((a, b) => b.eng - a.eng);
     const max = rows[0].eng;
-    // FLIP: remember where rows were, rebuild, then glide them from old to new spots.
-    const before = new Map([...list.children].map(li => [li.dataset.key, li.getBoundingClientRect().top]));
     list.textContent = '';
     rows.forEach((r, i) => {
       const li = document.createElement('li');
@@ -89,11 +86,6 @@
       li.querySelector('.lu-eng').textContent = (r.eng * 100).toFixed(1) + '%';
       li.querySelector('.lu-bar i').style.width = (r.eng / max * 100) + '%';
       list.append(li);
-    });
-    [...list.children].forEach(li => {
-      const was = before.get(li.dataset.key), now = li.getBoundingClientRect().top;
-      if (was == null) { li.animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
-      if (was !== now) li.animate([{ transform: `translateY(${was - now}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
     });
     if (called) {
       const i = rows.findIndex(r => r.yours), name = rows[i].title;
@@ -107,14 +99,9 @@
     $('o-len').textContent = mmss(+len.value);
     if (called) render();
   }
-  chips.forEach(c => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); sync(); slate.dispatchEvent(new Event('input')); }));
+  chips.forEach(c => c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); sync(); }));
   [title, studio, rating, day, weeks, len, sequel].forEach(el => el.addEventListener('input', sync));
   slate.addEventListener('submit', e => e.preventDefault());
-  // The clapper snaps once you pause after changing something.
-  slate.addEventListener('input', () => {
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(() => { stick.classList.remove('snap'); void stick.offsetWidth; stick.classList.add('snap'); }, 450);
-  });
   addEventListener('ember:top', render);
   sync(); render();
 })();

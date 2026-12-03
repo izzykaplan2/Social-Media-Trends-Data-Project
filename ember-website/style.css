@@ -1483,3 +1483,4 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
         radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
 }
 @media (max-width: 700px) { .spiral + .predict { margin-top: 96px; } .predict { gap: 40px; } }
+.lu-bar i { transition: none; }
