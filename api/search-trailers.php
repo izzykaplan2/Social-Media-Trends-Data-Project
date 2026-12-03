@@ -3,6 +3,17 @@
 header('Content-Type: application/json; charset=utf-8');
 
 $search = $_GET['search'] ?? '';
+// Optional: look up one trailer by its YouTube video ID (used by the home page's link predictor).
+$videoId = $_GET['video_id'] ?? '';
+if (is_string($videoId) && $videoId !== '') {
+    if (!preg_match('/^[A-Za-z0-9_-]{6,20}$/', $videoId)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'That is not a valid YouTube video ID.']);
+        exit;
+    }
+} else {
+    $videoId = '';
+}
 
 if (!is_string($search) || strlen($search) > 500) {
     http_response_code(400);
@@ -12,7 +23,7 @@ if (!is_string($search) || strlen($search) > 500) {
 
 $search = trim($search);
 
-if ($search === '') {
+if ($search === '' && $videoId === '') {
     echo '[]';
     exit;
 }
@@ -34,13 +45,14 @@ try {
     $sql = "SELECT video_id, title, channel_title, views, likes,
                    comment_count, trending_date
             FROM `Movie_trailers`
-            WHERE LOCATE(?, title) > 0
+            WHERE " . ($videoId !== '' ? "video_id = ?" : "LOCATE(?, title) > 0") . "
             ORDER BY views DESC, video_id ASC, trending_date ASC,
                      channel_title ASC, likes DESC, comment_count DESC
             LIMIT 50";
 
     $statement = $mysqli->prepare($sql);
-    $statement->bind_param('s', $search);
+    $needle = $videoId !== '' ? $videoId : $search;
+    $statement->bind_param('s', $needle);
     $statement->execute();
     $result = $statement->get_result();
 

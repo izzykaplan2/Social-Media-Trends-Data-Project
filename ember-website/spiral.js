@@ -250,16 +250,62 @@
   document.querySelectorAll('.sort-chips button, .side [data-sort]').forEach(b => b.addEventListener('click', () => sortBy(b.dataset.sort)));
 
   // Grid search hands off to the dataset search further down the page.
-  const gridSearch = $('grid-search');
-  if (gridSearch) gridSearch.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = $('grid-query').value.trim();
-    const main = $('search-query');
-    if (!main) return;
-    main.value = q;
-    document.querySelector('.search-band').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-    $('search-form').requestSubmit();
+  // Search: looks up trailer titles in the dataset. If the database can't be reached, the error shows
+  // right in the search bar instead of a banner on the page.
+  const gridSearch = $('grid-search'), gridQuery = $('grid-query'), gridResults = $('grid-results');
+  const PLACEHOLDER = gridQuery ? gridQuery.placeholder : '';
+  function searchError(msg) {
+    gridSearch.classList.add('is-error');
+    gridQuery.value = '';
+    gridQuery.placeholder = msg;
+    gridQuery.setAttribute('aria-invalid', 'true');
+    gridResults.hidden = true;
+  }
+  if (gridQuery) gridQuery.addEventListener('input', () => {
+    if (!gridSearch.classList.contains('is-error')) return;
+    gridSearch.classList.remove('is-error');
+    gridQuery.placeholder = PLACEHOLDER;
+    gridQuery.removeAttribute('aria-invalid');
   });
+  if (gridSearch) gridSearch.addEventListener('submit', async e => {
+    e.preventDefault();
+    const q = gridQuery.value.trim();
+    if (!q) { gridQuery.focus(); return; }
+    const btn = gridSearch.querySelector('button');
+    btn.disabled = true; btn.textContent = 'Searching…';
+    try {
+      const res = await fetch('../api/search-trailers.php?search=' + encodeURIComponent(q), { cache: 'no-store' });
+      if (!res.ok) throw new Error('feed');
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error('feed');
+      // one row per video, highest views first
+      const seen = new Set(), list = [];
+      for (const r of rows) { if (seen.has(r.video_id || r.title)) continue; seen.add(r.video_id || r.title); list.push(r); }
+      gridResults.textContent = '';
+      if (!list.length) {
+        const p = document.createElement('p'); p.className = 'grid-results-empty';
+        p.textContent = 'No trailers in our dataset match “' + q + '”.';
+        gridResults.append(p);
+      } else {
+        const ul = document.createElement('ul');
+        list.slice(0, 8).forEach(r => {
+          const li = document.createElement('li');
+          const t = document.createElement('strong'); t.textContent = r.title;
+          const m = document.createElement('span'); m.textContent = (r.channel_title || '') + ' · ' + fmt(+r.views) + ' views · ' + (+r.views ? ((+r.likes + +r.comment_count) / +r.views * 100).toFixed(1) + '% engagement' : '');
+          li.append(t, m); ul.append(li);
+        });
+        gridResults.append(ul);
+      }
+      gridResults.hidden = false;
+    } catch (err) {
+      searchError('Couldn’t reach the trailer data. Try again in a minute.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Search';
+    }
+  });
+  document.addEventListener('click', e => { if (gridResults && !gridSearch.contains(e.target)) gridResults.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && gridResults) gridResults.hidden = true; });
+
 
   // ---------- 3. Scroll: spiral, then grid ----------
   function layout(p) {
@@ -280,16 +326,13 @@
     // Bua's Figma (1440): heading, search, chips, then the cards start 360px down with room for the note.
     const headRoom = narrow ? 272 + headerH - 16
       : gridTitle.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 48;   // 48px under the chips
-    const footRoom = narrow ? 72 : 30;        // Next arrow sits in the corner, clear of the cards (as in Figma)
+    const footRoom = narrow ? 72 : 24;        // Next arrow sits in the corner, clear of the cards (as in Figma)
     const infoH = narrow ? 76 : 75;           // Figma card: 300 x 244, picture 169 + info 75
-    // Desktop: cards sized by width only (roomier, like Bua's Figma); the stage grows taller if the grid needs it.
-    const cardW = narrow ? 0 : Math.min(380, (GW * 0.9 - gap * (cols - 1)) / cols);
+    // Desktop: roomy spacing, and the cards grow as large as the screen allows while the whole grid still fits.
+    const byWidth = (GW * 0.9 - gap * (cols - 1)) / cols;
+    const byHeight = ((H - headRoom - footRoom - rowGap * (nrows - 1)) / nrows - infoH) / 0.5625;
+    const cardW = narrow ? 0 : Math.max(180, Math.min(380, byWidth, byHeight));
     let cardH = cardW * 0.5625 + infoH;
-    if (!narrow) {
-      const need = Math.ceil(headRoom + nrows * cardH + (nrows - 1) * rowGap + 110);
-      const hpx = Math.max(window.innerHeight, need) + 'px';
-      if (stage.style.height !== hpx) stage.style.height = hpx;
-    } else if (stage.style.height) stage.style.height = '';
     // Phones: wide list rows (thumbnail left, info right) sized to fit all six under the search bar.
     const listW = W * 0.92, listH = Math.max(56, Math.min(100, (H - headRoom - footRoom - gap * (nrows - 1)) / nrows));
     const asList = narrow;

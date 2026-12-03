@@ -36,7 +36,7 @@
           <a href="index.html" aria-current="page">Explore</a>
           <a href="analytics.html">Analytics</a>
           <a href="resources.html">Resources</a>
-          <a href="#about">About</a>
+          <a href="about.html">About</a>
         </div>
       </nav>
     </header>
@@ -53,12 +53,12 @@
         <li><a href="analytics.html#attention">Most-viewed trailers</a></li>
         <li><a href="analytics.html#engagement">Views and engagement</a></li>
         <li><a href="analytics.html#channels">Channel performance</a></li>
-        <li><a href="#search-title">Search the dataset</a></li>
+        <li><a href="#grid-query">Search the dataset</a></li>
       </ul>
       <p class="side-title">About the data</p>
       <ul class="side-group">
-        <li><a href="#purpose-title">How we rank engagement</a></li>
-        <li><a href="#assumptions">Assumptions</a></li>
+        <li><a href="about.html#engagement">How we rank engagement</a></li>
+        <li><a href="about.html#assumptions">Assumptions</a></li>
         <li><a href="resources.html">Sources</a></li>
       </ul>
     </aside>
@@ -83,6 +83,7 @@
                 <label class="visually-hidden" for="grid-query">Search a trailer</label>
                 <input id="grid-query" type="search" placeholder="Search a trailer">
                 <button type="submit">Search</button>
+                <div class="grid-results" id="grid-results" role="region" aria-label="Search results" hidden></div>
               </form>
               <div class="sort-chips" role="group" aria-label="Rank the top 6 by">
                 <button type="button" data-sort="eng" aria-pressed="true">Engagement</button>
@@ -92,116 +93,60 @@
               </div>
             </div>
           </div>
-          <a class="next-link" id="next-link" href="analytics.html">Next <span aria-hidden="true">→</span></a>
+          <a class="next-link" id="next-link" href="#predict">Next <span aria-hidden="true">→</span></a>
         </div>
       </section>
 
-      <section class="search-band" aria-labelledby="search-title">
-        <h2 id="search-title"><label for="search-query">Find a trailer</label></h2>
-        <form id="search-form" role="search">
-          <input id="search-query" type="search" name="search" placeholder="Search the dataset, e.g. Rampage or Deadpool" aria-describedby="search-help" aria-controls="results">
-          <button type="submit">Search</button>
-        </form>
-        <p id="search-help">Search trailer titles in our collected dataset. Up to 50 matching snapshot records, ordered by views.</p>
-        <p id="search-status" role="status" aria-atomic="true"></p>
-        <noscript><p>Enable JavaScript to search the trailer dataset.</p></noscript>
-      </section>
+      <section class="predict" id="predict" aria-labelledby="predict-title">
+        <div class="predict-head">
+          <p class="eyebrow">Predict</p>
+          <h2 id="predict-title">How will your trailer do?</h2>
+          <p class="predict-intro">Paste a trailer, or build one from scratch, and Ember compares it with past trailers.</p>
+        </div>
 
-      <div id="results" class="content-width" aria-busy="false"></div>
+        <div class="scene" aria-labelledby="scene1-title">
+          <p class="scene-label">Scene 1 · Paste a trailer</p>
+          <h3 id="scene1-title">Trailer link predictor</h3>
+          <form class="predict-link" id="predict-link">
+            <label class="visually-hidden" for="predict-url">YouTube trailer link</label>
+            <input id="predict-url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+            <button type="submit">Predict</button>
+          </form>
+          <div class="link-result" id="link-result" role="status" aria-live="polite">
+            <p class="link-empty">We match the link against trailers in our dataset. A brand-new trailer isn’t in it yet, so set its details in Scene 2.</p>
+          </div>
+        </div>
 
-      <section class="about content-width" id="about" aria-labelledby="purpose-title">
-        <p class="eyebrow">About this project</p>
-        <h2 id="purpose-title">Purpose of the site</h2>
-        <p class="purpose-copy">Movie trailers are a major part of how films are marketed, but it’s hard to tell which ones actually connect with audiences. Ember looks at YouTube engagement data (views, likes, comments, trailer length, genre, and studio) to identify trends in trailer popularity and to explore how online engagement relates to audience interest and, potentially, box office performance.</p>
-        <p class="callout">Ember focuses on trailers and film marketing.</p>
-
-        <h2 class="assumptions-title" id="assumptions">Assumptions</h2>
-        <ol class="assumptions">
-          <li><span aria-hidden="true">01</span>YouTube engagement (views, likes, comments) is a reasonable signal of audience interest in a trailer.</li>
-          <li><span aria-hidden="true">02</span>Trailer length and genre are useful ways to group and compare trailers.</li>
-          <li><span aria-hidden="true">03</span>Engagement numbers are a snapshot taken when the data was collected. Comparisons need to account for collection dates and time since publication.</li>
-          <li><span aria-hidden="true">04</span>Box office results come from a separate source, so any link to engagement is exploratory. We report correlation, not cause.</li>
-        </ol>
+        <div class="scene scene-build" aria-labelledby="scene2-title">
+          <div class="clap" aria-hidden="true"><span>Take 1 · Build a trailer</span></div>
+          <p class="scene-label">Scene 2 · What if</p>
+          <h3 id="scene2-title">Build a trailer</h3>
+          <div class="build-grid">
+            <div class="field"><label for="b-title">Film title</label><input id="b-title" type="text" value="Untitled film"></div>
+            <div class="field"><label for="b-studio">Studio</label>
+              <select id="b-studio"><option value="big">Major studio</option><option value="mid" selected>Mid-size studio</option><option value="indie">Independent</option><option value="short">Short film / solo creator</option></select></div>
+            <div class="field"><label for="b-weeks">Weeks before release <output id="o-weeks">4</output></label><input id="b-weeks" type="range" min="0" max="12" value="4"></div>
+            <div class="field"><label for="b-len">Trailer length <output id="o-len">2:10</output></label><input id="b-len" type="range" min="30" max="180" value="130"></div>
+            <div class="field"><label for="b-rating">Rating</label><select id="b-rating"><option>G</option><option>PG</option><option selected>PG-13</option><option>R</option></select></div>
+            <div class="field"><label for="b-day">Publish day</label><select id="b-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+            <fieldset class="field field-wide"><legend>Genres</legend>
+              <div class="genre-chips" id="b-genres">
+                <button type="button" aria-pressed="true">Action</button><button type="button" aria-pressed="false">Comedy</button><button type="button" aria-pressed="false">Horror</button><button type="button" aria-pressed="false">Drama</button><button type="button" aria-pressed="false">Animation</button><button type="button" aria-pressed="false">Sci-Fi</button>
+              </div></fieldset>
+            <label class="field-wide toggle"><input id="b-sequel" type="checkbox"> Sequel or part of a franchise</label>
+          </div>
+          <div class="build-live">
+            <div class="score-box"><p class="score" id="b-score">--</p><p class="score-sub" id="b-range"></p><div class="score-bar"><span id="b-bar"></span></div></div>
+            <div><p class="scene-label">What moves the score</p><div id="b-drivers" class="drivers"></div>
+              <p class="demo-note">Demo score: a placeholder formula to try the idea, not a trained model yet. The real score will come from past trailers in our dataset.</p></div>
+          </div>
+        </div>
       </section>
     </main>
     <footer class="content-width">Ember · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
   </div>
   <script src="popbox.js"></script>
   <script src="spiral.js"></script>
-  <!-- Load jQuery before the script that uses it. -->
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script>
-    let data = [];
-    // Keep the homepage and API on the same PHP website.
-    let jsonurl = "../api/search-trailers.php";
-
-    $(document).ready(function() {
-      $("#search-form").on("submit", function(event) {
-        event.preventDefault();
-        let search = $("#search-query").val().trim();
-        $("#results").empty();
-
-        if (search == "") {
-          $("#search-status").text("Enter part of a trailer title to search.");
-          return;
-        }
-
-        $("#search-status").text("Loading . . .");
-        $("#results").attr("aria-busy", "true");
-        $("#search-form button").prop("disabled", true);
-
-        $.ajax({
-          url: jsonurl,
-          type: "GET",
-          dataType: "json",
-          data: { search: search },
-          timeout: 15000
-        }).done(function(rawdata) {
-          // dataType json already converts the response to an array.
-          if (!Array.isArray(rawdata)) {
-            $("#search-status").text("The server returned an unexpected response.");
-            return;
-          }
-          data = rawdata;
-          output();
-        }).fail(function() {
-          $("#search-status").text("Could not load trailers. Check that the PHP API and database connection are running.");
-        }).always(function() {
-          $("#results").attr("aria-busy", "false");
-          $("#search-form button").prop("disabled", false);
-        });
-      });
-    });
-
-    const output = function() {
-      if (data.length == 0) {
-        $("#search-status").text("No matching trailer records found.");
-        return;
-      }
-
-      let table = $("<table>");
-      table.append("<caption>Matching trailer snapshots — ordered by views</caption>");
-      table.append("<thead><tr><th scope='col'>Trailer</th><th scope='col'>Channel</th><th scope='col'>Views</th><th scope='col'>Likes</th><th scope='col'>Comments</th><th scope='col'>Trending date (YY.DD.MM)</th></tr></thead>");
-      let rows = $("<tbody>");
-
-      for (let i = 0; i < data.length; i++) {
-        let row = $("<tr>");
-        // text() displays database values as text, including any HTML characters.
-        row.append($("<td>").text(data[i].title));
-        row.append($("<td>").text(data[i].channel_title));
-        row.append($("<td>").text(data[i].views));
-        row.append($("<td>").text(data[i].likes));
-        row.append($("<td>").text(data[i].comment_count));
-        row.append($("<td>").text(data[i].trending_date));
-        rows.append(row);
-      }
-
-      table.append(rows);
-      let container = $("<div class='table-wrap' tabindex='0' role='region' aria-label='Trailer search results'>");
-      container.append(table);
-      $("#results").append(container);
-      $("#search-status").text("Showing " + data.length + " matching snapshot records below, up to 50. A video can appear on several trending dates.");
-    };
-  </script>
+  <script src="predict.js"></script>
 </body>
 </html>
