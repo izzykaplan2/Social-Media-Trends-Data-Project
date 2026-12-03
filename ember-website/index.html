@@ -104,27 +104,24 @@
         </div>
 
         <div class="scene" aria-labelledby="scene1-title">
-          <p class="scene-label">Scene 1 · Paste a trailer</p>
-          <h3 id="scene1-title">Trailer link predictor</h3>
+                    <h3 id="scene1-title">Look up a trailer</h3>
           <form class="predict-link" id="predict-link">
             <label class="visually-hidden" for="predict-url">YouTube trailer link</label>
             <input id="predict-url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
             <button type="submit">Predict</button>
           </form>
           <div class="link-result" id="link-result" role="status" aria-live="polite">
-            <p class="link-empty">We match the link against trailers in our dataset. A brand-new trailer isn’t in it yet, so set its details in Scene 2.</p>
+            <p class="link-empty">We match the link against trailers in our dataset. A brand-new trailer isn’t in it yet, so test it below instead.</p>
           </div>
         </div>
 
         <div class="scene scene-build" aria-labelledby="scene2-title">
-          <p class="scene-label">Scene 2 · What if</p>
-          <h3 id="scene2-title">Build a trailer</h3>
-          <p class="build-intro">Fill in the slate and watch where your trailer lands against today’s top 6.</p>
+                    <h3 id="scene2-title">Test your own trailer</h3>
+          <p class="build-intro">Enter your trailer’s details and see how it compares with the trailers trending right now.</p>
           <div class="build-stage">
             <form class="slate" id="slate">
-              <div class="slate-stick" id="slate-stick" aria-hidden="true"></div>
-              <div class="slate-board">
-                <label class="slate-row slate-title"><span>Production</span><input id="b-title" type="text" value="Untitled film" maxlength="40" autocomplete="off"></label>
+                            <div class="slate-board">
+                <label class="slate-row slate-title"><span>Title</span><input id="b-title" type="text" value="Untitled film" maxlength="40" autocomplete="off"></label>
                 <div class="slate-grid">
                   <label class="slate-row"><span>Studio</span><select id="b-studio"><option value="big">Major</option><option value="mid" selected>Mid-size</option><option value="indie">Indie</option><option value="short">Solo creator</option></select></label>
                   <label class="slate-row"><span>Rating</span><select id="b-rating"><option>G</option><option>PG</option><option selected>PG-13</option><option>R</option></select></label>
@@ -139,7 +136,7 @@
               </div>
             </form>
             <div class="lineup" id="lineup">
-              <p class="scene-label">Where it lands</p>
+              <p class="scene-label">How it compares</p>
               <p class="lineup-verdict" id="lineup-verdict" aria-live="polite"></p>
               <ol class="lineup-list" id="lineup-list"></ol>
               <p class="demo-note">Demo estimate: a placeholder formula, not a trained model yet. The real one will come from past trailers in our dataset.</p>
