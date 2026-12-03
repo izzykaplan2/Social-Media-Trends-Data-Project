@@ -1282,3 +1282,13 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
     .predict-link { flex-direction: column; }
     .score { font-size: 72px; }
 }
+
+/* Purple background accent (Figma 06 Predict): black fades into deep purple #4800A4 under the prediction section and footer. */
+.site.site-wide {
+    background:
+        linear-gradient(180deg in oklch, rgb(72 0 164 / 0) calc(100% - 1500px), rgb(72 0 164 / 0.61) calc(100% - 120px)),
+        #050505;
+}
+.predict { gap: 116px; }
+.scene { background: linear-gradient(170deg in oklch, oklch(0.2 0.008 50), oklch(0.15 0.03 300)); }
+@media (max-width: 700px) { .predict { gap: 56px; } }
