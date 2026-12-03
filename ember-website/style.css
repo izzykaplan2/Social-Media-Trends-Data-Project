@@ -5,6 +5,15 @@ html {
     color-scheme: dark;
 }
 
+/* Surfaces: solid, a step lighter than the page so depth shows on dark (no glass) */
+:root {
+    --header-h: 72px;
+    --surface: oklch(0.2 0.012 45);
+    --surface-raised: oklch(0.25 0.014 45);
+    --surface-border: rgb(255 255 255 / 0.1);
+    --surface-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
 *, *::before, *::after {
     box-sizing: border-box;
 }
@@ -12,7 +21,7 @@ html {
 body {
     margin: 0;
     background: #050505;
-    color: #f4f1ec;
+    color: #ffe8df;
     font: 17px/1.5 'Monda', sans-serif;
 }
 
@@ -101,10 +110,19 @@ button, input {
 }
 
 /* Header and navigation */
-.site-header {
-    height: 72px;
+.site > .site-header > nav {
+    min-height: 72px;
+}
+
+.site > .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: auto;
+    min-height: 72px;
     background: #050505;
-    border-bottom: 1px solid #232323;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.04);
 }
 
 nav {
@@ -147,7 +165,7 @@ nav {
 }
 
 .nav-links a:hover, .nav-links a[aria-current='page'] {
-    color: #f4f1ec;
+    color: #ffe8df;
     border-bottom-color: #ff6a2b;
 }
 
@@ -155,7 +173,8 @@ nav {
 .hero {
     position: relative;
     isolation: isolate;
-    height: 562px;
+    height: calc(100dvh - var(--header-h));   /* the first page fills the screen, so the trending page stays hidden */
+    min-height: 480px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -171,6 +190,7 @@ nav {
     z-index: -1;
     inset: 0 0 42px;
     background: linear-gradient(180deg, #0505052b, #0505051a 45%, #05050580), url('assets/theater.png') center / cover no-repeat;
+    opacity: .45;
 }
 
 .eyebrow {
@@ -287,7 +307,7 @@ nav {
     border: 1px solid #2a2a2a;
     border-radius: 12px;
     background: #312344;
-    color: white;
+    color: #ffe8df;
     font-size: 16px;
 }
 
@@ -301,7 +321,7 @@ nav {
     border: 0;
     border-radius: 12px;
     background: #4800a4;
-    color: white;
+    color: #ffe8df;
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
@@ -546,7 +566,7 @@ th {
     }
 
     .hero {
-        height: 490px;
+        height: calc(100dvh - var(--header-h));
         padding-top: 55px;
     }
 
@@ -733,3 +753,766 @@ td.nowrap, th.nowrap {
 .chart-status:empty {
     display: none;
 }
+
+/* ---------- Home page (spiral.js), following Bua's sketch ---------- */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* 1. Loading screen: popcorn bucket fills up */
+.loader {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 18px;
+    background: radial-gradient(45% 45% at 50% 60%, oklch(0.24 0.07 40), #050505 75%);
+    transition: opacity .5s ease, visibility .5s;
+}
+
+.loader-panel {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+}
+
+.loader.is-done {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.loader-brand {
+    position: absolute;
+    top: 24px;
+    left: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ff6a2b;
+    font: 700 28px 'Hubot Sans', 'Arial Narrow', sans-serif;
+    font-stretch: 75%;
+    text-transform: uppercase;
+}
+
+/* 3D popcorn box: red and white stripes, falling kernels, long shadow */
+.pop-box {
+    width: min(320px, 70vw);
+    height: auto;
+    aspect-ratio: 1;
+    margin-top: 22vh;
+    overflow: visible;
+}
+
+.pop-kernel {
+    fill: oklch(0.9 0.12 92);
+    stroke: oklch(0.74 0.13 80);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+
+
+
+.loader-pct {
+    color: #bdb5af;
+    font: 600 14px 'Science Gothic', sans-serif;
+    letter-spacing: .15em;
+}
+
+/* Spiral stage */
+.spiral {
+    position: relative;
+    height: 600vh;   /* slower scroll through the spiral */
+}
+
+.spiral-stage {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: hidden;
+    perspective: 1400px;
+    background: radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
+}
+
+.reel { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+
+.spiral-head {
+    position: absolute;
+    top: calc(var(--header-h) + 24px);
+    inset-inline: 0;
+    z-index: 200;
+    padding-inline: 20px;
+    text-align: center;
+}
+
+.spiral-head h2 {
+    font-size: clamp(32px, 4.4vw, 52px);
+    text-transform: uppercase;
+}
+
+.spiral-intro {
+    margin-top: 6px;
+    color: #ff6a2b;
+    font: 600 13px 'Science Gothic', sans-serif;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+.spiral-grid-title {
+    position: absolute;
+    top: 64px;
+    inset-inline: 20px;
+    opacity: 0;
+    visibility: hidden;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+}
+
+.grid-search {
+    display: flex;
+    width: min(896px, 100%);
+    gap: 8px;
+}
+
+.grid-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 50px;
+    padding: 0 16px;
+    border: 1px solid var(--surface-border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--surface-edge);
+    color: #ffe8df;
+}
+
+.grid-search input::placeholder {
+    color: #bdb5af;
+}
+
+.grid-search button {
+    min-height: 50px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: #ff6a2b;
+    color: #050505;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.grid-search button:hover {
+    background: #ff8650;
+}
+
+.sort-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.sort-chips button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+    color: #d9d1cb;
+    font: 400 13px 'Science Gothic', sans-serif;
+    cursor: pointer;
+}
+
+.sort-chips button:hover {
+    border-color: rgb(255 106 43 / 0.7);
+    color: #ffe8df;
+}
+
+.sort-chips button[aria-pressed='true'] {
+    border-color: rgb(255 106 43 / 0.8);
+    background: rgb(255 106 43 / 0.22);
+    color: #ffe8df;
+}
+
+.spiral-grid-title .section-note {
+    font-size: 13px;
+}
+
+.spiral.is-sample .spiral-grid-title .section-note {
+    color: #ffad79;
+}
+
+.next-link {
+    position: absolute;
+    right: 32px;
+    bottom: 20px;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid var(--surface-border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--surface-edge);
+    color: #ffe8df;
+    font: 600 16px 'Science Gothic', sans-serif;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s;
+}
+
+.next-link span {
+    color: #ff6a2b;
+    font-size: 22px;
+    transition: transform .2s;
+}
+
+.next-link:hover span {
+    transform: translateX(4px);
+}
+
+.spiral.is-grid .next-link {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Trailer cards: solid raised surface */
+.rank-card {
+    --r: 20px;
+    --pad: 8px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--pad);
+    border-radius: var(--r);
+    will-change: transform, opacity;
+    /* Bezel frame: charcoal body, warm rim light catching the top-left and bottom-right corners */
+    border: 1.5px solid transparent;
+    background:
+        linear-gradient(170deg in oklch, oklch(0.27 0.008 50), oklch(0.2 0.006 50)) padding-box,
+        linear-gradient(135deg in oklch, oklch(0.62 0.12 50 / 0.9), oklch(0.32 0.01 50 / 0.5) 22%, oklch(0.25 0.005 50 / 0.3) 50%, oklch(0.32 0.01 50 / 0.5) 78%, oklch(0.7 0.16 50)) border-box;
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.05), inset -14px -14px 30px -16px oklch(0.6 0.15 45 / 0.35);
+}
+
+
+
+.spiral.is-grid .rank-card {
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.rank-thumb {
+    position: relative;
+    flex: none;
+    aspect-ratio: 100 / 42;
+    border-radius: calc(var(--r) - var(--pad));
+    overflow: hidden;
+    /* Inset screen: near-black with a recessed edge */
+    background: oklch(0.13 0.004 270);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 2px 6px rgb(0 0 0 / 0.6);
+}
+.rank-thumb img { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+
+.rank-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pop-rank {
+    position: absolute;
+    top: -24px;
+    left: -26px;
+    z-index: 2;
+    width: 74px;
+    height: 66px;
+    display: grid;
+    place-items: center;
+}
+
+.pop-rank img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.45));
+}
+
+.pop-rank span {
+    position: relative;
+    margin-top: 4px;
+    color: #3a1d08;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+    font: 700 24px 'Hubot Sans', 'Arial Narrow', sans-serif;
+}
+
+.rank-info {
+    padding: 10px 6px 4px;
+    min-width: 0;
+}
+
+.rank-info h3 {
+    font-size: 14px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.rank-stats {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+    color: #e0d8d2;
+    font-size: 12px;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.rank-stats strong {
+    color: #ffe8df;
+}
+
+.rank-bar {
+    height: 5px;
+    margin-top: 8px;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.14);
+    overflow: hidden;
+}
+
+.rank-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg in oklch, #6105cd, #ff6a2b);
+}
+
+@media (max-width: 700px) {
+    .rank-card { --r: 12px; --pad: 4px; }
+    .rank-info h3 { font-size: 12px; }
+    .rank-stats { flex-direction: column; gap: 0; font-size: 11px; }
+    .pop-rank { width: 40px; height: 36px; top: -14px; left: -10px; }
+    .pop-rank span { font-size: 15px; }
+    .next-link { right: 16px; bottom: 10px; }
+    .spiral-grid-title { top: 56px; gap: 10px; }
+    .sort-chips button { min-height: 32px; padding: 0 10px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spiral.is-grid .rank-card { transition: none; }
+    .spiral { height: auto; }
+    .spiral-stage { position: relative; }
+}
+
+/* Phone list rows: thumbnail on the left, title and stats on the right */
+.spiral.is-list .rank-card { flex-direction: row; align-items: stretch; gap: 10px; }
+.spiral.is-list .rank-thumb { height: 100%; width: auto; aspect-ratio: 16 / 9; }
+.spiral.is-list .rank-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 6px 0 0; }
+.spiral.is-list .rank-info h3 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spiral.is-list .rank-stats { flex-direction: row; gap: 8px; font-size: 11px; }
+.spiral.is-list .pop-rank { width: 44px; height: 40px; }
+
+/* ---------- Sidebar (YouTube-style), docks beside the grid ---------- */
+.menu-btn {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; margin-right: -8px;
+    border: 0; border-radius: 12px; background: none; color: #ffe8df; cursor: pointer;
+}
+.menu-btn:hover { background: rgb(255 255 255 / 0.08); }
+.menu-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+nav { justify-content: flex-start; }
+nav .nav-links { margin-left: auto; }
+.side {
+    position: fixed; z-index: 45; left: 0; top: var(--header-h);
+    width: 240px; height: calc(100dvh - var(--header-h));
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px 12px 32px;
+    background: #050505;
+    border-right: 1px solid rgb(255 255 255 / 0.1);
+    transform: translateX(-100%);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+.side.is-open { transform: none; }
+.side-group { list-style: none; margin: 0; padding: 0 0 12px; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+.side-group + .side-title { margin-top: 0; }
+.side-group:last-child { border-bottom: 0; }
+.side-title {
+    padding: 18px 12px 8px;
+    color: #ffe8df; font: 600 15px 'Science Gothic', sans-serif;
+}
+.side a, .side button {
+    display: flex; align-items: center; gap: 18px;
+    width: 100%; min-height: 40px; padding: 0 12px;
+    border: 0; border-radius: 10px; background: none;
+    color: #d9d1cb; font: 400 14px 'Monda', sans-serif; text-align: left; text-decoration: none; cursor: pointer;
+}
+.side a:hover, .side button:hover { background: rgb(255 255 255 / 0.07); color: #ffe8df; }
+.side a[aria-current='page'], .side button[aria-pressed='true'] { background: #5f2913; color: #ffe8df; font-weight: 700; }
+.side svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.side > .side-title:first-child { padding-top: 10px; }
+.side-scrim { position: fixed; inset: 0; z-index: 44; background: rgb(0 0 0 / 0.55); }
+body.side-docked .spiral-head { padding-left: calc(var(--dock, 0px) + 20px); }
+.spiral-head { transition: padding-left .35s cubic-bezier(.2,.8,.2,1); }
+body.side-docked .next-link { transform: none; }
+@media (max-width: 560px) {
+    .menu-btn { width: 40px; height: 40px; }
+    nav .nav-links { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .side, .spiral-head, .next-link { transition: none; } }
+
+/* Stats stay on one line like the Figma card: "11.4% engagement  96K views" */
+.rank-stats { flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
+.rank-stats > * { white-space: nowrap; }
+body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
+.spiral-grid-title { transition: left .35s cubic-bezier(.2,.8,.2,1); }
+
+/* ---------- Page transition: an ember wash sweeps right to left between the hero and the trending page ---------- */
+.ember-wipe {
+    position: fixed; inset: 0; z-index: 40;   /* under the sticky nav (50) and sidebar */
+    overflow: hidden; pointer-events: none; visibility: hidden;
+}
+.ember-wipe-band {
+    position: absolute; top: -5%; left: 0;
+    width: 260vw; height: 110%;
+    /* A soft, see-through ember glow rather than a solid sheet: the page stays visible through it */
+    background: linear-gradient(90deg in oklch, oklch(0.55 0.18 35 / 0), oklch(0.62 0.19 42 / 0.08) 35%, oklch(0.72 0.16 55 / 0.12) 50%, oklch(0.62 0.19 42 / 0.08) 65%, oklch(0.55 0.18 35 / 0));
+    mix-blend-mode: screen;
+    filter: blur(40px);
+    -webkit-mask: url(assets/ember-wipe-mask.svg) 0 0 / 100% 100% no-repeat;
+    mask: url(assets/ember-wipe-mask.svg) 0 0 / 100% 100% no-repeat;
+    will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) { .ember-wipe { display: none; } }
+
+
+/* Home page uses the full screen width so the spiral and grid have room */
+.site.site-wide { max-width: none; }
+
+/* ---------- Search results under the trending search bar ---------- */
+.grid-search { position: relative; }
+.grid-search.is-error input { border-color: oklch(0.65 0.2 30); }
+.grid-search.is-error input::placeholder { color: oklch(0.78 0.14 35); }
+.grid-results {
+    position: absolute; z-index: 300; top: calc(100% + 8px); left: 0; right: 0;
+    max-height: 340px; overflow-y: auto; padding: 6px;
+    border: 1px solid rgb(255 255 255 / 0.12); border-radius: 14px;
+    background: oklch(0.17 0.01 45); box-shadow: 0 20px 40px rgb(0 0 0 / 0.5);
+    text-align: left;
+}
+.grid-results ul { list-style: none; margin: 0; padding: 0; }
+.grid-results li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; }
+.grid-results li + li { border-top: 1px solid rgb(255 255 255 / 0.06); }
+.grid-results strong { color: #ffe8df; font: 700 14px 'Monda', sans-serif; }
+.grid-results span, .grid-results-empty { color: #bdb5af; font: 400 12px 'Monda', sans-serif; }
+.grid-results-empty { padding: 10px 12px; }
+
+/* ---------- Predict section (bottom of the home page) ---------- */
+.predict { width: min(1080px, calc(100% - 48px)); margin: 120px auto 96px; display: grid; gap: 32px; }
+.predict-head h2 { margin-top: 10px; font-size: clamp(36px, 5vw, 56px); text-transform: uppercase; }
+.predict-intro { margin-top: 10px; max-width: 560px; color: #cfc6bf; font-size: 17px; }
+.scene {
+    position: relative; overflow: hidden;
+    padding: 32px; border-radius: 22px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: linear-gradient(170deg in oklch, oklch(0.2 0.008 50), oklch(0.15 0.006 50));
+}
+.scene h3 { margin: 6px 0 20px; font: 700 30px 'Hubot Sans', sans-serif; font-stretch: 75%; color: #ffe8df; }
+.scene-label { color: #ff6a2b; font: 600 12px 'Science Gothic', sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.predict-link { display: flex; gap: 8px; }
+.predict-link input, .build-grid input[type=text], .build-grid select {
+    flex: 1; min-width: 0; min-height: 50px; padding: 0 16px;
+    border: 1px solid rgb(255 255 255 / 0.12); border-radius: 14px;
+    background: oklch(0.13 0.006 50); color: #ffe8df; font: 400 15px 'Monda', sans-serif;
+}
+.predict-link button { min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; background: #ff6a2b; color: #120a06; font: 700 15px 'Monda', sans-serif; cursor: pointer; }
+.link-result { margin-top: 16px; }
+.link-empty, .link-error { color: #bdb5af; font-size: 14px; }
+.link-error { color: oklch(0.78 0.14 35); }
+.link-hit { display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; background: oklch(0.13 0.006 50); }
+.link-hit strong { color: #ffe8df; }
+.link-hit span { color: #bdb5af; font-size: 13px; }
+.clap {
+    height: 34px; margin: -32px -32px 24px; display: flex; align-items: center; padding: 0 20px;
+    background: repeating-linear-gradient(135deg, #ffe8df 0 18px, #0b0b0d 18px 36px);
+}
+.clap span { padding: 4px 10px; border-radius: 4px; background: #0b0b0d; color: #ffe8df; font: 600 11px 'Science Gothic', sans-serif; letter-spacing: .15em; text-transform: uppercase; }
+.build-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+.field { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.field label, .field legend { display: flex; justify-content: space-between; color: #cfc6bf; font: 400 13px 'Monda', sans-serif; padding: 0; }
+.field output { color: #ff6a2b; font: 700 18px 'Hubot Sans', sans-serif; }
+.field-wide { grid-column: 1 / -1; }
+.build-grid input[type=range] { width: 100%; accent-color: #ff6a2b; }
+.genre-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.genre-chips button {
+    min-height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgb(255 255 255 / 0.12); background: oklch(0.13 0.006 50); color: #d9d1cb; font: 400 13px 'Monda', sans-serif;
+}
+.genre-chips button[aria-pressed='true'] { background: #5f2913; border-color: #ff6a2b; color: #ffe8df; }
+.toggle { display: flex; align-items: center; gap: 10px; color: #d9d1cb; font: 400 14px 'Monda', sans-serif; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: #ff6a2b; }
+.build-live { display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center; margin-top: 28px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 0.1); }
+.score { color: #ff6a2b; font: 700 96px/0.9 'Hubot Sans', sans-serif; font-stretch: 75%; }
+.score-sub { margin-top: 6px; color: #bdb5af; font-size: 13px; }
+.score-bar { width: 200px; height: 8px; margin-top: 12px; border-radius: 99px; overflow: hidden; background: rgb(255 255 255 / 0.08); }
+.score-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg in oklch, #6105cd, #ff6a2b); transition: width .5s; }
+.drivers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.driver { padding: 4px 10px; border-radius: 8px; background: rgb(255 255 255 / 0.06); color: #d9d1cb; font: 400 12px 'Monda', sans-serif; }
+.driver.up { background: oklch(0.3 0.12 300 / 0.6); color: oklch(0.85 0.09 300); }
+.driver.down { background: oklch(0.3 0.08 35 / 0.6); color: oklch(0.82 0.12 40); }
+.demo-note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.04); color: #bdb5af; font-size: 12px; }
+@media (max-width: 700px) {
+    .scene { padding: 22px; }
+    .clap { margin: -22px -22px 20px; }
+    .build-grid, .build-live { grid-template-columns: 1fr; }
+    .predict-link { flex-direction: column; }
+    .score { font-size: 72px; }
+}
+
+/* Purple background accent (Figma 06 Predict): black fades into deep purple #4800A4 under the prediction section and footer. */
+.site.site-wide {
+    background:
+        linear-gradient(180deg in oklch, rgb(72 0 164 / 0) calc(100% - 1500px), rgb(72 0 164 / 0.61) calc(100% - 120px)),
+        #050505;
+}
+.predict { gap: 116px; }
+.scene { background: linear-gradient(170deg in oklch, oklch(0.2 0.008 50), oklch(0.15 0.03 300)); }
+@media (max-width: 700px) { .predict { gap: 56px; } }
+/* Purple accent behind the trending stage: a low violet pool under the warm centre glow. */
+.spiral-stage {
+    background:
+        radial-gradient(62% 27% at 50% 70% in oklch, rgb(72 0 164 / 0.4), rgb(72 0 164 / 0.12) 55%, rgb(72 0 164 / 0) 100%),
+        radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
+}
+/* Smaller search bar and sort chips over the grid (outer radius 12, button inset 4px -> inner radius 8). */
+.spiral-grid-title { gap: 10px; }
+.grid-search { width: min(560px, 100%); gap: 6px; }
+.grid-search input { min-height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; }
+.grid-search button { min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; }
+.sort-chips { gap: 6px; }
+.sort-chips button { min-height: 28px; padding: 0 10px; border-radius: 8px; font-size: 11px; }
+/* Bridge between the top 6 and Predict: one line of copy over a slow film-strip marquee listing what the prediction looks at.
+   Toolkit pick: the logo marquee, used once here as the hand-off moment. Edges fade with a mask. */
+.bridge { padding: 200px 0 0; display: grid; gap: 28px; justify-items: center; text-align: center; }
+.bridge-line { font: 700 clamp(26px, 3.4vw, 44px)/1.1 'Hubot Sans', sans-serif; font-stretch: 75%; color: #ffe8df; text-transform: uppercase; }
+.bridge-line span { color: #ff6a2b; }
+.film-strip {
+    width: 100%; overflow: hidden; transform: rotate(-2deg);
+    padding: 14px 0;
+    background:
+        radial-gradient(circle at 50% 50%, #050505 3px, transparent 3.5px) 0 5px / 22px 10px repeat-x,
+        radial-gradient(circle at 50% 50%, #050505 3px, transparent 3.5px) 0 calc(100% - 5px) / 22px 10px repeat-x,
+        linear-gradient(90deg in oklch, #4800a4, #5f2913 50%, #4800a4);
+    -webkit-mask: linear-gradient(90deg, transparent, black 15% 85%, transparent);
+    mask: linear-gradient(90deg, transparent, black 15% 85%, transparent);
+}
+.film-track { display: flex; width: max-content; margin: 0; padding: 0; list-style: none; animation: film-roll 40s linear infinite; }
+.film-track li {
+    padding: 10px 28px; border-inline: 1px solid rgb(255 232 223 / 0.18);
+    font: 600 14px 'Science Gothic', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ffe8df; white-space: nowrap;
+}
+@keyframes film-roll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .film-track { animation: none; } }
+.bridge + .predict { margin-top: 180px; }
+@media (max-width: 700px) { .bridge { padding-top: 112px; } .bridge + .predict { margin-top: 104px; } .film-track li { padding: 8px 18px; font-size: 12px; } }
+/* Quiet version: no words, just empty frames rolling by, like the end of a reel. */
+.film-track li { width: 96px; height: 54px; padding: 0; margin: 0 6px; border: 1px solid rgb(255 232 223 / 0.22); border-radius: 4px; background: rgb(5 5 5 / 0.35); }
+.film-track { animation-duration: 60s; }
+@media (max-width: 700px) { .film-track li { width: 72px; height: 40px; } }
+/* The reel runs out (scroll-driven): plain film stock in charcoal and cream. As you scroll from the top 6 to Predict,
+   the strip slides left and stops on one last empty frame, lit in cream: the slot for your trailer. */
+.film-strip {
+    background:
+        radial-gradient(circle at 50% 50%, rgb(255 232 223 / 0.5) 3px, transparent 3.5px) 0 5px / 22px 10px repeat-x,
+        radial-gradient(circle at 50% 50%, rgb(255 232 223 / 0.5) 3px, transparent 3.5px) 0 calc(100% - 5px) / 22px 10px repeat-x,
+        #15110f;
+    border-block: 1px solid rgb(255 232 223 / 0.1);
+}
+.film-track { animation: none; will-change: transform; }
+.film-track li { border-color: rgb(255 232 223 / 0.14); background: rgb(255 232 223 / 0.03); transition: background .4s, box-shadow .4s, border-color .4s; }
+.film-track li.frame-last.is-lit { background: rgb(255 232 223 / 0.9); border-color: #ffe8df; box-shadow: 0 0 40px rgb(255 232 223 / 0.35); }
+/* Film ribbon, take 2: one curving strip drawn as stacked strokes on the same path.
+   body (wide) -> holes (dashed, cream) -> cover (narrower, hides the middle of the dashes so only edge holes show) -> frames (dashed). */
+.film-wave { display: block; width: 100%; height: 260px; overflow: visible;
+    -webkit-mask: linear-gradient(90deg, transparent, black 15% 85%, transparent); mask: linear-gradient(90deg, transparent, black 15% 85%, transparent); }
+.film-wave path { fill: none; }
+.fw-body { stroke: #15110f; stroke-width: 74; }
+.fw-holes { stroke: rgb(255 232 223 / 0.45); stroke-width: 62; stroke-dasharray: 6 16; }
+.fw-cover { stroke: #15110f; stroke-width: 44; }
+.fw-frames { stroke: rgb(255 232 223 / 0.05); stroke-width: 38; stroke-dasharray: 64 8; }
+@media (max-width: 700px) { .film-wave { height: 180px; } }
+/* Film ribbon, take 3 (shape from Bua's photo): starts thin and far away at the left, curls once, then sweeps
+   up and out to the right, getting wider as it comes closer. Drawn by reel-out.js as a row of small film pieces. */
+.film-wave { height: auto; aspect-ratio: 1440 / 420; max-height: 420px; will-change: transform; transition: transform .1s linear; }
+.fw-piece { fill: #15110f; stroke: #15110f; stroke-width: 1; }
+.fw-frame { fill: rgb(255 232 223 / 0.06); }
+.fw-hole { fill: rgb(255 232 223 / 0.55); }
+.fw-cut { stroke: rgb(255 232 223 / 0.28); stroke-width: 1.2; }
+@media (max-width: 700px) { .film-wave { height: auto; } }
+/* Projector beam (replaces the film ribbon): a faint cone of cream light from high on the right, opening as you
+   scroll and landing on the Predict heading, as if your trailer is next on screen. Shape set by beam.js. */
+.bridge { position: relative; height: 320px; padding: 0; }
+.bridge + .predict { position: relative; z-index: 1; }
+.beam {
+    position: absolute; left: 0; top: 0; width: 100%; pointer-events: none;
+    background: linear-gradient(180deg in oklch, rgb(255 232 223 / 0.16), rgb(255 232 223 / 0.05) 70%, rgb(255 232 223 / 0.02));
+    filter: blur(10px); opacity: 0;
+}
+@media (max-width: 700px) { .bridge { height: 200px; } }
+.beam { background: none; filter: blur(14px); }
+.beam-cone { height: 100%; background: linear-gradient(180deg in oklch, rgb(255 232 223 / 0.16), rgb(255 232 223 / 0.05) 70%, rgb(255 232 223 / 0.02)); }
+
+/* Blank gap between the top 6 and Predict (no bridge element). */
+.spiral + .predict { margin-top: 260px; }
+@media (max-width: 700px) { .spiral + .predict { margin-top: 140px; } }
+
+/* ---------- Analytics: editorial "data report" look instead of stacked dark cards ----------
+   Numbered sections, the research question as the big line, hairline tables with no box,
+   and the Google Sheets charts printed on cream paper (multiply drops their white background). */
+.dash .glow { display: none; }
+.dash .page { counter-reset: q; padding-top: 72px; }
+.dash .page h1 { font-size: clamp(56px, 8vw, 112px); line-height: .9; text-transform: uppercase; }
+.dash .intro { max-width: 640px; margin-top: 24px; color: rgb(255 232 223 / 0.62); font-size: 16px; }
+
+.dash .analysis-section { counter-increment: q; margin-top: 120px; padding-top: 24px; border-top: 1px solid rgb(255 232 223 / 0.16); }
+.dash .analysis-section h2 { display: flex; gap: 14px; align-items: baseline; font: 600 13px 'Science Gothic', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ff6a2b; }
+.dash .analysis-section h2::before { content: counter(q, decimal-leading-zero); color: rgb(255 232 223 / 0.45); }
+.dash .analysis-section > p:first-of-type { max-width: 900px; margin: 16px 0 40px; font: 700 clamp(30px, 3.6vw, 48px)/1.05 'Hubot Sans', sans-serif; font-stretch: 75%; color: #ffe8df; }
+
+.dash .table-wrap { margin-top: 32px; border: 0; border-radius: 0; background: none; }
+.dash caption { padding: 0 0 12px; font: 600 12px 'Science Gothic', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 232 223 / 0.55); }
+.dash th, .dash td { padding: 12px 16px 12px 0; border-top: 1px solid rgb(255 232 223 / 0.1); }
+.dash th { background: none; border-top: 0; border-bottom: 1px solid rgb(255 232 223 / 0.4); font: 600 11px 'Science Gothic', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: rgb(255 232 223 / 0.6); }
+.dash td.num { font-family: 'Science Gothic', sans-serif; font-variant-numeric: tabular-nums; color: #ffe8df; }
+.dash tbody tr:hover td { background: rgb(255 232 223 / 0.03); }
+
+.dash .chart-figure { margin-top: 48px; padding: 0; border: 0; border-radius: 0; background: none; }
+.dash .chart-figure figcaption { margin-bottom: 14px; font: 600 12px 'Science Gothic', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgb(255 232 223 / 0.55); }
+/* Paper: outer radius 16 with 20px padding, so the chart inside is square-cornered (16 - 20 < 0), like a print */
+.dash .paper { padding: 20px; border-radius: 16px; background: #ffe8df; }
+.dash .chart-image img { max-width: 860px; border-radius: 0; mix-blend-mode: multiply; }
+.dash .chart-takeaway { max-width: 720px; margin-top: 20px; font-size: 17px; line-height: 1.55; color: #ffe8df; }
+.dash .chart-takeaway::before { content: 'Takeaway  '; font: 600 11px 'Science Gothic', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #ff6a2b; }
+.dash .table-note { color: rgb(255 232 223 / 0.5); font-size: 14px; }
+@media (max-width: 700px) { .dash .analysis-section { margin-top: 80px; } .dash .paper { padding: 10px; border-radius: 12px; } }
+
+/* ---------- Build a trailer, take 2: a clapperboard slate you fill in, then your trailer drops into today's top 6 ---------- */
+.build-intro { margin: -8px 0 28px; color: rgb(255 232 223 / 0.65); }
+.build-stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.slate { position: relative; display: grid; gap: 16px; }
+.slate-stick {
+    height: 34px; border-radius: 8px 8px 2px 2px; transform-origin: 4% 100%; transform: rotate(-9deg);
+    background: repeating-linear-gradient(120deg, #ffe8df 0 22px, #15110f 22px 44px);
+    box-shadow: inset 0 0 0 1px rgb(255 232 223 / 0.2);
+}
+.slate-board {
+    margin-top: -12px; padding: 22px; border-radius: 6px 6px 16px 16px;
+    background: oklch(0.2 0.006 50); border: 1px solid rgb(255 232 223 / 0.14);
+    display: grid; gap: 0;
+}
+.slate-row { display: grid; gap: 4px; padding: 12px 0; margin: 0; border: 0; border-bottom: 1px solid rgb(255 232 223 / 0.14); min-width: 0; }
+.slate-row > span, .slate-row legend { display: flex; justify-content: space-between; padding: 0; font: 600 10px 'Science Gothic', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgb(255 232 223 / 0.5); }
+.slate-row output { color: #ff6a2b; font: inherit; }
+.slate-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.slate input[type=text], .slate select {
+    width: 100%; min-width: 0; padding: 2px 0; border: 0; border-radius: 0; background: none; color: #ffe8df;
+    font: 700 22px 'Hubot Sans', sans-serif; font-stretch: 75%; text-transform: uppercase; appearance: none;
+}
+.slate select { cursor: pointer; background: linear-gradient(45deg, transparent 50%, #ff6a2b 50%) right 4px center / 6px 6px no-repeat; }
+.slate select option { background: #15110f; }
+.slate-title input { font-size: 36px; }
+.slate input:focus-visible, .slate select:focus-visible { outline: 2px solid #ff6a2b; outline-offset: 4px; border-radius: 2px; }
+.slate input[type=range] { width: 100%; margin: 10px 0 4px; accent-color: #ff6a2b; }
+.slate-check { align-content: start; }
+.slate-check input { width: 22px; height: 22px; margin-top: 6px; accent-color: #ff6a2b; }
+.slate-genres { border-bottom: 0; padding-bottom: 0; }
+.slate-genres .genre-chips { margin-top: 6px; }
+.action-btn {
+    justify-self: start; min-height: 48px; padding: 0 28px; border: 0; border-radius: 12px; background: #ff6a2b; color: #120a06;
+    font: 700 15px 'Science Gothic', sans-serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+}
+.action-btn:hover { background: #ff8650; }
+.lineup { padding-top: 8px; }
+.lineup-verdict { margin: 10px 0 20px; min-height: 2.2em; font: 700 26px/1.1 'Hubot Sans', sans-serif; font-stretch: 75%; color: #ffe8df; }
+.lineup-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.lineup-list li {
+    display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 8px;
+    padding: 12px 14px; border-radius: 12px; border: 1px solid rgb(255 232 223 / 0.08); background: rgb(255 232 223 / 0.03);
+}
+.lineup-list li.is-yours { border-color: #ff6a2b; background: #5f2913; }
+.lu-rank { color: rgb(255 232 223 / 0.45); font: 600 13px 'Science Gothic', sans-serif; }
+.is-yours .lu-rank { color: #ff6a2b; }
+.lu-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ffe8df; font-weight: 600; }
+.lu-eng { color: #ffe8df; font: 600 13px 'Science Gothic', sans-serif; font-variant-numeric: tabular-nums; }
+.lu-bar { grid-column: 2 / -1; height: 4px; border-radius: 99px; background: rgb(255 232 223 / 0.08); overflow: hidden; }
+.lu-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg in oklch, #6105cd, #ff6a2b); transition: width .45s; }
+.lineup .demo-note { margin-top: 16px; }
+@media (max-width: 900px) { .build-stage { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .slate-board { padding: 16px; } .slate-title input { font-size: 28px; } .lineup-verdict { font-size: 22px; } }
+.slate { padding-top: 44px; } .lineup { padding-top: 52px; }
+@media (max-width: 900px) { .lineup { padding-top: 0; } }
+
+/* Tighter rhythm on the home page and a dimmer purple (Bua: gaps a bit too big, purple too bright). */
+.spiral + .predict { margin-top: 160px; }
+.predict { gap: 64px; }
+.site.site-wide {
+    background:
+        linear-gradient(180deg in oklch, rgb(72 0 164 / 0) calc(100% - 1300px), rgb(72 0 164 / 0.28) calc(100% - 120px)),
+        #050505;
+}
+.spiral-stage {
+    background:
+        radial-gradient(62% 27% at 50% 70% in oklch, rgb(72 0 164 / 0.22), rgb(72 0 164 / 0.07) 55%, rgb(72 0 164 / 0) 100%),
+        radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
+}
+@media (max-width: 700px) { .spiral + .predict { margin-top: 96px; } .predict { gap: 40px; } }
+.lu-bar i { transition: none; }
+.slate-stick { transform: none; } .slate { padding-top: 0; } .lineup { padding-top: 0; }
+
+/* ---------- Analytics, take 2: palette glow and a colour per section so the three questions read apart ---------- */
+.dash .site {
+    background:
+        radial-gradient(50% 420px at 85% 0 in oklch, rgb(72 0 164 / 0.38), transparent),
+        radial-gradient(40% 360px at 10% 120px in oklch, rgb(255 106 43 / 0.16), transparent),
+        #050505;
+    background-repeat: no-repeat;
+}
+.dash .analysis-section { --acc: #ff6a2b; --acc-rgb: 255 106 43; position: relative; }
+.dash .analysis-section:nth-of-type(2) { --acc: #a77bff; --acc-rgb: 167 123 255; }
+.dash .analysis-section:nth-of-type(3) { --acc: #ffb547; --acc-rgb: 255 181 71; }
+/* A soft pool of the section's colour behind its heading */
+.dash .analysis-section::before {
+    content: ''; position: absolute; z-index: -1; left: -10%; top: -60px; width: 70%; height: 420px; pointer-events: none;
+    background: radial-gradient(closest-side in oklch, rgb(var(--acc-rgb) / 0.14), transparent);
+}
+.dash .analysis-section { border-top-color: rgb(var(--acc-rgb) / 0.45); }
+.dash .analysis-section h2 { color: var(--acc); }
+.dash .analysis-section h2::before { content: counter(q, decimal-leading-zero); font-size: 13px; color: var(--acc); opacity: .55; }
+.dash th { border-bottom-color: rgb(var(--acc-rgb) / 0.55); }
+.dash tbody tr:hover td { background: rgb(var(--acc-rgb) / 0.06); }
+/* Takeaways get a warm brown block so the finding stands apart from tables and charts (outer 14, no nested corners). */
+.dash .chart-takeaway { padding: 18px 20px; border-radius: 14px; background: rgb(95 41 19 / 0.55); border: 1px solid rgb(var(--acc-rgb) / 0.25); }
+.dash .chart-takeaway::before { color: var(--acc); }
+.dash .chart-figure figcaption { color: rgb(var(--acc-rgb) / 0.8); }
+.dash .chart-box { padding: 16px; border-radius: 16px; background: rgb(255 232 223 / 0.03); border: 1px solid rgb(255 232 223 / 0.08); }
+/* Charts exported on a dark background sit on the dark chart panel instead of cream paper (outer 16, padding 16, image 0). */
+.dash .paper.paper-dark { padding: 16px; background: rgb(255 232 223 / 0.03); border: 1px solid rgb(255 232 223 / 0.08); }
+.dash .paper-dark img { mix-blend-mode: normal; }
+
+/* Wider rectangle cards, boxless Predict */
+.predict { width: min(1320px, calc(100% - 48px)); }
+.scene { background: none; border: 0; padding: 0; border-radius: 0; box-shadow: none; }

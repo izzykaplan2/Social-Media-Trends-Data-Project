@@ -6,7 +6,7 @@
   <title>Analytics | EMBER</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="interior">
+<body class="interior dash">
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="site">
     <img class="glow glow-upper" src="assets/upper-glow.svg" alt="" aria-hidden="true">
@@ -18,12 +18,11 @@
           <a href="index.html">Explore</a>
           <a href="analytics.html" aria-current="page">Analytics</a>
           <a href="resources.html">Resources</a>
-          <a href="index.html#about">About</a>
+          <a href="about.html">About</a>
         </div>
       </nav>
     </header>
     <main id="main" class="page content-width">
-      <p class="eyebrow">Explore the data</p>
       <h1>Analytics</h1>
       <p class="intro">Each section pairs a data table with charts that answer one research question. The tables and the image charts come from our database query of movie trailers that trended on YouTube in November 2017 (each video counted once, at its highest recorded view count). The view-curve and rank charts use the full trending dataset joined with 2018 box office figures.</p>
       <section class="analysis-section" aria-labelledby="attention">
@@ -56,7 +55,7 @@
         </div>
         <figure class="chart-figure chart-image">
           <figcaption>Top 10 movie trailers on YouTube by views (millions)</figcaption>
-          <img src="assets/charts/img1data.png" alt="Line chart ranking the ten most-viewed trailers: Rampage about 12.8 million, Deadpool 10.7 million, Incredibles 2 9.9 million, then a drop to A Quiet Place at 4.3 million and under 3 million for the rest" width="1194" height="718" loading="lazy">
+          <div class="paper"><img src="assets/charts/img1data.png" alt="Line chart ranking the ten most-viewed trailers: Rampage about 12.8 million, Deadpool 10.7 million, Incredibles 2 9.9 million, then a drop to A Quiet Place at 4.3 million and under 3 million for the rest" width="1194" height="718" loading="lazy"></div>
           <p class="chart-takeaway">Rampage drew the largest audience, with about 12.8 million views, followed by Deadpool at 10.7 million and Incredibles 2 at 9.9 million. These three trailers far outperformed the rest of the sample.</p>
         </figure>
         <figure class="chart-figure" data-static-chart="trajectories">
@@ -84,7 +83,7 @@
           <figcaption>YouTube trailer views rank vs. opening weekend rank</figcaption>
           <div class="chart-box"><canvas role="img" aria-label="Slope chart comparing each film's trailer views rank with its opening weekend rank"></canvas></div>
           <p class="chart-status" role="status"></p>
-          <p class="chart-takeaway">Green lines climbed (the film did better in theaters than its trailer did on YouTube); red lines fell (YouTube hype didn't translate into ticket sales). Box office source: The Numbers, Top 2018 Domestic.</p>
+          <p class="chart-takeaway">Orange lines climbed (the film did better in theaters than its trailer did on YouTube); violet lines fell (YouTube hype didn't translate into ticket sales). Box office source: The Numbers, Top 2018 Domestic.</p>
         </figure>
       </section>
       <section class="analysis-section" aria-labelledby="engagement">
@@ -125,7 +124,7 @@
         <p class="table-note">Engagement rate = (likes + comments) ÷ views × 100.</p>
         <figure class="chart-figure chart-image">
           <figcaption>Views vs. engagement rate</figcaption>
-          <img src="assets/charts/img2data.png" alt="Scatter plot of views in millions against engagement rate. Most trailers sit under 1 million views with engagement between 0 and 6.5 percent; the three biggest trailers sit between 1.2 and 3 percent." width="918" height="744" loading="lazy">
+          <div class="paper paper-dark"><img src="assets/charts/img2data.png" alt="Scatter plot of views in millions against engagement rate. Most trailers sit under 1 million views with engagement between 0 and 6.5 percent; the three biggest trailers sit between 1.2 and 3 percent." width="918" height="744" loading="lazy"></div>
           <p class="chart-takeaway">More views don't mean a bigger share of viewers engage: Rampage had the most views but only a 1.21% engagement rate, compared with 2.93% for Deadpool and 3.00% for Incredibles 2. Views measure reach, while engagement shows how strongly the audience responded.</p>
         </figure>
       </section>
@@ -151,7 +150,7 @@
         </div>
         <figure class="chart-figure chart-image">
           <figcaption>Average views per trailer by channel (millions)</figcaption>
-          <img src="assets/charts/img3data.png" alt="Bar chart of average views per trailer: 20th Century Fox about 6.7 million, Paramount Pictures about 2.1 million, Netflix about 0.24 million" width="944" height="756" loading="lazy">
+          <div class="paper paper-dark"><img src="assets/charts/img3data.png" alt="Bar chart of average views per trailer: 20th Century Fox about 6.7 million, Paramount Pictures about 2.1 million, Netflix about 0.24 million" width="944" height="756" loading="lazy"></div>
           <p class="chart-takeaway">Among channels with at least two trailers in the sample, 20th Century Fox led with about 6.70 million views per trailer, compared with 2.13 million for Paramount Pictures and 239,000 for Netflix. Each channel had only two videos, so this doesn't establish overall channel performance.</p>
         </figure>
       </section>
@@ -161,11 +160,11 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
   <script>
     // Match Chart.js text and gridlines to the dark theme
-    Chart.defaults.color = '#bdb5af';
-    Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.08)';
+    Chart.defaults.color = 'rgba(255, 232, 223, 0.6)';
+    Chart.defaults.borderColor = 'rgba(255, 232, 223, 0.08)';
     Chart.defaults.maintainAspectRatio = false;
   </script>
   <script src="izzycharts/films-data.js"></script>
-  <script src="izzycharts/static-charts.js"></script>
+  <script src="izzycharts/static-charts.js?v=2"></script>
 </body>
 </html>

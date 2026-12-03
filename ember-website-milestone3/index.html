@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EMBER explores audience engagement with movie trailers on YouTube.">
+  <title>EMBER — Movie trailer analytics</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site">
+    <img class="glow glow-upper" src="assets/upper-glow.svg" alt="" aria-hidden="true">
+    <img class="glow glow-lower" src="assets/lower-glow.svg" alt="" aria-hidden="true">
+    <header class="site-header">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
+        <div class="nav-links">
+          <a href="index.html" aria-current="page">Explore</a>
+          <a href="analytics.html">Analytics</a>
+          <a href="resources.html">Resources</a>
+          <a href="#about">About</a>
+        </div>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-heading">
+          <p class="eyebrow">YouTube movie trailer analytics</p>
+          <h1 id="hero-title">See what’s heating up</h1>
+        </div>
+        <p class="hero-description">Track how trailer length, genre, and audience engagement shape a movie’s buzz before it opens.</p>
+      </section>
+
+      <section class="trending" aria-labelledby="trending-title">
+        <h2 id="trending-title">Trending trailers on YouTube</h2>
+        <p class="section-note">Example titles from the design. Rankings, images, and engagement data pending.</p>
+        <div class="trailer-grid" id="trailers">
+          <article class="trailer-card">
+            <div class="thumbnail"><span>Image pending</span></div>
+            <h3>The Odyssey: Official Trailer</h3>
+            <p>Engagement data pending</p>
+          </article>
+          <article class="trailer-card">
+            <div class="thumbnail"><span>Image pending</span></div>
+            <h3>Obsession: Official Trailer</h3>
+            <p>Engagement data pending</p>
+          </article>
+          <article class="trailer-card">
+            <div class="thumbnail"><span>Image pending</span></div>
+            <h3>You Can See Everything: Official Trailer</h3>
+            <p>Engagement data pending</p>
+          </article>
+          <article class="trailer-card">
+            <div class="thumbnail"><span>Image pending</span></div>
+            <h3>Deadpool &amp; Wolverine: Official Trailer</h3>
+            <p>Engagement data pending</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="search-band" aria-labelledby="search-title">
+        <h2 id="search-title"><label for="search-query">Find a trailer</label></h2>
+        <form id="search-form" role="search">
+          <input id="search-query" type="search" name="search" placeholder="Search the dataset, e.g. Rampage or Deadpool" aria-describedby="search-help" aria-controls="results">
+          <button type="submit">Search</button>
+        </form>
+        <p id="search-help">Search trailer titles in our collected dataset. Up to 50 matching snapshot records, ordered by views.</p>
+        <p id="search-status" role="status" aria-atomic="true"></p>
+        <noscript><p>Enable JavaScript to search the trailer dataset.</p></noscript>
+      </section>
+
+      <div id="results" class="content-width" aria-busy="false"></div>
+
+      <section class="about content-width" id="about" aria-labelledby="purpose-title">
+        <p class="eyebrow">About this project</p>
+        <h2 id="purpose-title">Purpose of the site</h2>
+        <p class="purpose-copy">Movie trailers are a major part of how films are marketed, but it’s hard to tell which ones actually connect with audiences. Ember looks at YouTube engagement data (views, likes, comments, trailer length, genre, and studio) to identify trends in trailer popularity and to explore how online engagement relates to audience interest and, potentially, box office performance.</p>
+        <p class="callout">Ember focuses on trailers and film marketing.</p>
+
+        <h2 class="assumptions-title">Assumptions</h2>
+        <ol class="assumptions">
+          <li><span aria-hidden="true">01</span>YouTube engagement (views, likes, comments) is a reasonable signal of audience interest in a trailer.</li>
+          <li><span aria-hidden="true">02</span>Trailer length and genre are useful ways to group and compare trailers.</li>
+          <li><span aria-hidden="true">03</span>Engagement numbers are a snapshot taken when the data was collected. Comparisons need to account for collection dates and time since publication.</li>
+          <li><span aria-hidden="true">04</span>Box office results come from a separate source, so any link to engagement is exploratory. We report correlation, not cause.</li>
+        </ol>
+      </section>
+    </main>
+    <footer class="content-width">Ember · Milestone 3 · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
+  </div>
+  <!-- Load jQuery before the script that uses it. -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    let data = [];
+    // Keep the homepage and API on the same PHP website.
+    let jsonurl = "../api/search-trailers.php";
+
+    $(document).ready(function() {
+      $("#search-form").on("submit", function(event) {
+        event.preventDefault();
+        let search = $("#search-query").val().trim();
+        $("#results").empty();
+
+        if (search == "") {
+          $("#search-status").text("Enter part of a trailer title to search.");
+          return;
+        }
+
+        $("#search-status").text("Loading . . .");
+        $("#results").attr("aria-busy", "true");
+        $("#search-form button").prop("disabled", true);
+
+        $.ajax({
+          url: jsonurl,
+          type: "GET",
+          dataType: "json",
+          data: { search: search },
+          timeout: 15000
+        }).done(function(rawdata) {
+          // dataType json already converts the response to an array.
+          if (!Array.isArray(rawdata)) {
+            $("#search-status").text("The server returned an unexpected response.");
+            return;
+          }
+          data = rawdata;
+          output();
+        }).fail(function() {
+          $("#search-status").text("Could not load trailers. Check that the PHP API and database connection are running.");
+        }).always(function() {
+          $("#results").attr("aria-busy", "false");
+          $("#search-form button").prop("disabled", false);
+        });
+      });
+    });
+
+    const output = function() {
+      if (data.length == 0) {
+        $("#search-status").text("No matching trailer records found.");
+        return;
+      }
+
+      let table = $("<table>");
+      table.append("<caption>Matching trailer snapshots — ordered by views</caption>");
+      table.append("<thead><tr><th scope='col'>Trailer</th><th scope='col'>Channel</th><th scope='col'>Views</th><th scope='col'>Likes</th><th scope='col'>Comments</th><th scope='col'>Trending date (YY.DD.MM)</th></tr></thead>");
+      let rows = $("<tbody>");
+
+      for (let i = 0; i < data.length; i++) {
+        let row = $("<tr>");
+        // text() displays database values as text, including any HTML characters.
+        row.append($("<td>").text(data[i].title));
+        row.append($("<td>").text(data[i].channel_title));
+        row.append($("<td>").text(data[i].views));
+        row.append($("<td>").text(data[i].likes));
+        row.append($("<td>").text(data[i].comment_count));
+        row.append($("<td>").text(data[i].trending_date));
+        rows.append(row);
+      }
+
+      table.append(rows);
+      let container = $("<div class='table-wrap' tabindex='0' role='region' aria-label='Trailer search results'>");
+      container.append(table);
+      $("#results").append(container);
+      $("#search-status").text("Showing " + data.length + " matching snapshot records below, up to 50. A video can appear on several trending dates.");
+    };
+  </script>
+</body>
+</html>
