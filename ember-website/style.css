@@ -1099,7 +1099,7 @@ td.nowrap, th.nowrap {
 .rank-bar span {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg in oklch, #4fb3ff, #ff6a2b);
+    background: linear-gradient(90deg in oklch, #6105cd, #ff6a2b);
 }
 
 @media (max-width: 700px) {
@@ -1269,10 +1269,10 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 .score { color: #ff6a2b; font: 700 96px/0.9 'Hubot Sans', sans-serif; font-stretch: 75%; }
 .score-sub { margin-top: 6px; color: #bdb5af; font-size: 13px; }
 .score-bar { width: 200px; height: 8px; margin-top: 12px; border-radius: 99px; overflow: hidden; background: rgb(255 255 255 / 0.08); }
-.score-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg in oklch, oklch(0.7 0.13 250), #ff6a2b); transition: width .5s; }
+.score-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg in oklch, #6105cd, #ff6a2b); transition: width .5s; }
 .drivers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .driver { padding: 4px 10px; border-radius: 8px; background: rgb(255 255 255 / 0.06); color: #d9d1cb; font: 400 12px 'Monda', sans-serif; }
-.driver.up { background: oklch(0.3 0.06 250 / 0.6); color: oklch(0.85 0.08 250); }
+.driver.up { background: oklch(0.3 0.12 300 / 0.6); color: oklch(0.85 0.09 300); }
 .driver.down { background: oklch(0.3 0.08 35 / 0.6); color: oklch(0.82 0.12 40); }
 .demo-note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: rgb(255 255 255 / 0.04); color: #bdb5af; font-size: 12px; }
 @media (max-width: 700px) {
@@ -1292,3 +1292,9 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 .predict { gap: 116px; }
 .scene { background: linear-gradient(170deg in oklch, oklch(0.2 0.008 50), oklch(0.15 0.03 300)); }
 @media (max-width: 700px) { .predict { gap: 56px; } }
+/* Purple accent behind the trending stage: a low violet pool under the warm centre glow. */
+.spiral-stage {
+    background:
+        radial-gradient(70% 45% at 50% 100%, rgb(72 0 164 / 0.45), rgb(72 0 164 / 0) 100%),
+        radial-gradient(60% 50% at 50% 50%, oklch(0.2 0.03 45), #050505 70%);
+}
