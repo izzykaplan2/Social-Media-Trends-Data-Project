@@ -1200,13 +1200,19 @@ nav .nav-links { margin-left: auto; }
 .side a:hover, .side button:hover { background: rgb(255 255 255 / 0.07); color: #fff; }
 .side a[aria-current='page'], .side button[aria-pressed='true'] { background: oklch(0.3 0.06 45); color: #fff; font-weight: 700; }
 .side svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.side-group:first-child a { gap: 20px; }
+.side > .side-title:first-child { padding-top: 10px; }
 .side-scrim { position: fixed; inset: 0; z-index: 44; background: rgb(0 0 0 / 0.55); }
-body.side-docked .spiral-head, body.side-docked .next-link { transform: translateX(120px); }
-.spiral-head, .next-link { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+body.side-docked .spiral-head { padding-left: calc(var(--dock, 0px) + 20px); }
+.spiral-head { transition: padding-left .35s cubic-bezier(.2,.8,.2,1); }
 body.side-docked .next-link { transform: none; }
 @media (max-width: 560px) {
     .menu-btn { width: 40px; height: 40px; }
     nav .nav-links { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .side, .spiral-head, .next-link { transition: none; } }
+
+/* Stats stay on one line like the Figma card: "11.4% engagement  96K views" */
+.rank-stats { flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
+.rank-stats > * { white-space: nowrap; }
+body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
+.spiral-grid-title { transition: left .35s cubic-bezier(.2,.8,.2,1); }

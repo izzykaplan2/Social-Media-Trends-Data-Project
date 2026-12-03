@@ -215,14 +215,20 @@
     const narrow = W < 700;
     const cols = narrow ? 1 : 3;          // phones: one-column list, like YouTube search results
     const nrows = Math.ceil(N / cols);
-    const gap = narrow ? 8 : (W > 1100 ? 80 : 32);   // Bua's Figma: 80px between cards at 1440
     const headerH = document.querySelector('.site-header')?.offsetHeight || 0;   // sticky nav sits over the stage
     document.documentElement.style.setProperty('--header-h', headerH + 'px');
-    const headRoom = (narrow ? 272 : 250) + headerH - 16;      // nav, heading, search bar, chips
+    const tt = reduceMotion.matches ? 1 : ease(clamp((p - 0.6) / 0.4));
+    // Sidebar opens by itself once the grid forms (like landing on YouTube's home page).
+    const dock = window.emberSide ? window.emberSide.update(tt, W) : 0;
+    const GW = W - dock;                         // width left for the grid
+    const gap = narrow ? 8 : (GW > 1100 ? 80 : GW > 900 ? 48 : 32);   // Bua's Figma: 80px between cards at 1440
+    const rowGap = narrow ? gap : Math.min(gap, 43);
+    // Bua's Figma (1440): heading, search, chips, then the cards start 360px down with room for the note.
+    const headRoom = narrow ? 272 + headerH - 16 : Math.min(360, 288 + headerH, H * 0.4);
     const footRoom = narrow ? 72 : 76;        // Next arrow
     const infoH = narrow ? 76 : 84;
-    const cardW = Math.min(300, (W * 0.9 - gap * (cols - 1)) / cols,
-      ((H - headRoom - footRoom - gap * (nrows - 1)) / nrows - infoH) / 0.5625);
+    const cardW = Math.min(300, (GW * 0.92 - gap * (cols - 1)) / cols,
+      ((H - headRoom - footRoom - rowGap * (nrows - 1)) / nrows - infoH) / 0.5625);
     let cardH = cardW * 0.5625 + infoH;
     // Phones: wide list rows (thumbnail left, info right) sized to fit all six under the search bar.
     const listW = W * 0.92, listH = Math.max(56, Math.min(100, (H - headRoom - footRoom - gap * (nrows - 1)) / nrows));
@@ -231,11 +237,9 @@
     const R = Math.min(W * 0.62, 900);
     const bigW = Math.min(W * 0.44, 520, W - 64), bigH = bigW * 0.5625 + infoH;
     const spin = ease(clamp(p / 0.6));
-    const tt = reduceMotion.matches ? 1 : ease(clamp((p - 0.6) / 0.4));
     // Sidebar docks on wide screens once the grid forms, like YouTube's home page.
-    const dock = window.emberSide ? window.emberSide.update(tt, W) : 0;
     const cx = (W + dock * tt) / 2, cy = H / 2;
-    const gridTop = headRoom + (H - headRoom - footRoom - (nrows * cardH + (nrows - 1) * gap)) / 2;
+    const gridTop = narrow ? headRoom + (H - headRoom - footRoom - (nrows * cardH + (nrows - 1) * gap)) / 2 : headRoom;
 
     intro.style.opacity = 1 - tt;
     spine.style.opacity = 1 - tt;
@@ -257,7 +261,7 @@
 
       const col = rank % cols, row = Math.floor(rank / cols);
       const gx = (col - (cols - 1) / 2) * (cardW + gap);
-      const gy = gridTop + row * (cardH + gap) + cardH / 2 - cy;
+      const gy = gridTop + row * (cardH + rowGap) + cardH / 2 - cy;
 
       const x = lerp(xr, gx, tt), y = lerp(yr, gy, tt);
       const scale = lerp(sr, 1, tt), opacity = lerp(or, 1, tt);
@@ -313,9 +317,11 @@
     update(tt, W) {
       const r = spiral.getBoundingClientRect();
       const inGrid = tt > 0.5 && r.bottom > window.innerHeight * 0.6;
-      const wide = window.innerWidth >= 1100;
+      const wide = window.innerWidth >= 900;
       if (docked !== (inGrid && wide)) { docked = inGrid && wide; if (!docked) userClosed = false; render(); }
-      return docked && !userClosed ? SIDE_W : 0;
+      const d = docked && !userClosed ? SIDE_W : 0;
+      document.documentElement.style.setProperty('--dock', d + 'px');
+      return d;
     }
   };
   btn.addEventListener('click', () => {
