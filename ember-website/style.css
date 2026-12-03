@@ -1363,3 +1363,15 @@ body.side-docked .spiral-grid-title { left: calc(var(--dock, 0px) + 20px); }
 .fw-hole { fill: rgb(255 232 223 / 0.55); }
 .fw-cut { stroke: rgb(255 232 223 / 0.28); stroke-width: 1.2; }
 @media (max-width: 700px) { .film-wave { height: auto; } }
+/* Projector beam (replaces the film ribbon): a faint cone of cream light from high on the right, opening as you
+   scroll and landing on the Predict heading, as if your trailer is next on screen. Shape set by beam.js. */
+.bridge { position: relative; height: 320px; padding: 0; }
+.bridge + .predict { position: relative; z-index: 1; }
+.beam {
+    position: absolute; left: 0; top: 0; width: 100%; pointer-events: none;
+    background: linear-gradient(180deg in oklch, rgb(255 232 223 / 0.16), rgb(255 232 223 / 0.05) 70%, rgb(255 232 223 / 0.02));
+    filter: blur(10px); opacity: 0;
+}
+@media (max-width: 700px) { .bridge { height: 200px; } }
+.beam { background: none; filter: blur(14px); }
+.beam-cone { height: 100%; background: linear-gradient(180deg in oklch, rgb(255 232 223 / 0.16), rgb(255 232 223 / 0.05) 70%, rgb(255 232 223 / 0.02)); }
