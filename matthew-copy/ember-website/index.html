@@ -97,7 +97,6 @@
           <input id="search-query" type="search" name="search" placeholder="Search the dataset, e.g. Rampage or Deadpool" aria-describedby="search-help" aria-controls="results">
           <button type="submit">Search</button>
         </form>
-        <p id="local-search" hidden>This preview searches the saved trailers. <a href="https://mfcarlin.webdev.iyaserver.com/acad274/matthew-copy/ember-website/index.html#search-query">Search the class database on the hosted site</a>.</p>
         <p id="search-help">Box-office data covers movie releases from 2000–2024 only. The ranked trailers use YouTube engagement recorded in November 2017.</p>
         <p id="search-status" role="status" aria-atomic="true"></p>
         <noscript><p>Enable JavaScript to search the trailer dataset.</p></noscript>
@@ -114,7 +113,6 @@
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script>
     if (location.protocol === 'file:') {
-      document.getElementById('local-search').hidden = false;
       document.getElementById('search-form').addEventListener('submit', event => {
         event.preventDefault();
         const term = document.getElementById('search-query').value.trim().toLowerCase();
