@@ -128,7 +128,7 @@
   }
 
   // ---------- 2. Cards ----------
-  let collection = [], cards = [], sortKey = 'eng', source = '';
+  let collection = [], cards = [], sortKey = 'eng';
 
   function popcornBadge(n) {
     // Each rank gets its own piece of popcorn from the artwork, with the number on top.
@@ -190,12 +190,11 @@
     }
   }
 
-  function build(data, saved) {
+  function build(data) {
     collection = data.map(r => {
       const views = Number(r.views), likes = Number(r.likes), comments = Number(r.comment_count);
       return { ...r, views, likes, comments, eng: views ? (likes + comments) / views : 0 };
     });
-    source = saved ? 'Saved Dec 4, 2026' : 'Class database';
     window.emberTop = { rows: ranked('eng').map(r => ({ title: r.title, eng: r.eng })), isSample: false };
     dispatchEvent(new CustomEvent('ember:top'));
     setTarget(100);
@@ -213,8 +212,9 @@
     const rows = ranked(key);
     const metric = key === 'eng' ? 'engagement' : key;
     $('trending-title').textContent = (rows.length ? 'Top ' + rows.length : 'Top trailers') + ' by ' + metric;
-    $('rank-source').textContent = collection.length ? source + ' · ' + collection.length + ' trailers' +
-      (key === 'eng' ? ' · (Likes + comments) ÷ views' : '') : 'No trailers available.';
+    const caption = $('rank-source');
+    caption.textContent = collection.length ? '(Likes + comments) ÷ views' : 'No trailers available.';
+    caption.hidden = collection.length > 0 && key !== 'eng';
     cards.forEach(c => c.remove());
     cards = rows.map((t, rank) => {
       const el = document.createElement('article');
@@ -408,13 +408,13 @@
         const response = await fetch('../api/top-trailers.php?scope=collection', { cache: 'no-store' });
         if (response.ok && response.headers.get('X-Ember-Ranking') === 'trailer-collection-v2') {
           const data = await response.json();
-          if (Array.isArray(data)) return build(data, false);
+          if (Array.isArray(data)) return build(data);
         }
       } catch {
         // A saved result keeps the archive readable during a server outage.
       }
     }
-    build(window.emberRankingSnapshot, true);
+    build(window.emberRankingSnapshot);
   }
   loadRanking();
 })();
