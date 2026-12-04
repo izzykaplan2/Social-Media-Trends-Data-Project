@@ -36,12 +36,13 @@
           <a href="index.html" aria-current="page">Explore</a>
           <a href="analytics.html">Analytics</a>
           <a href="resources.html">Resources</a>
+          <a href="narrative.html">Narrative</a>
           <a href="about.html">About</a>
         </div>
       </nav>
     </header>
     <aside class="side" id="side" aria-label="Sidebar">
-      <p class="side-title" id="side-rank">Rank the top 6 by</p>
+      <p class="side-title" id="side-rank">Rank the collection by</p>
       <ul class="side-group" aria-labelledby="side-rank">
         <li><button type="button" data-sort="eng" aria-pressed="true">Engagement</button></li>
         <li><button type="button" data-sort="views" aria-pressed="false">Views</button></li>
@@ -51,9 +52,8 @@
       <p class="side-title">Dig deeper</p>
       <ul class="side-group">
         <li><a href="analytics.html#attention">Most-viewed trailers</a></li>
-        <li><a href="analytics.html#engagement">Views and engagement</a></li>
-        <li><a href="analytics.html#channels">Channel performance</a></li>
-        <li><a href="#grid-query">Search the dataset</a></li>
+        <li><a href="analytics.html#boxOfficeChartSection">Box office revenue</a></li>
+        <li><a href="#trailer-search">Search the dataset</a></li>
       </ul>
       <p class="side-title">About the data</p>
       <ul class="side-group">
@@ -76,10 +76,11 @@
         <div class="spiral-stage" id="spiral-stage">
           <canvas class="reel" aria-hidden="true"></canvas>
           <div class="spiral-head">
-            <h2 id="trending-title">What’s trending today?</h2>
-            <p id="spiral-intro" class="spiral-intro" aria-hidden="true">Top 6 by engagement</p>
+            <h2 id="trending-title">Top trailers by engagement</h2>
+            <p id="spiral-intro" class="spiral-intro" aria-hidden="true">Trailers and teasers · All recorded view counts</p>
+            <p class="rank-source" id="rank-source" role="status"></p>
             <div id="spiral-grid-title" class="spiral-grid-title">
-              <div class="sort-chips" role="group" aria-label="Rank the top 6 by">
+              <div class="sort-chips" role="group" aria-label="Rank the collection by">
                 <button type="button" data-sort="eng" aria-pressed="true">Engagement</button>
                 <button type="button" data-sort="views" aria-pressed="false">Views</button>
                 <button type="button" data-sort="likes" aria-pressed="false">Likes</button>
@@ -90,13 +91,14 @@
         </div>
       </section>
 
-      <section class="search-band" aria-labelledby="search-title">
+      <section class="search-band" id="trailer-search" aria-labelledby="search-title">
         <h2 id="search-title"><label for="search-query">Find a trailer</label></h2>
         <form id="search-form" role="search">
           <input id="search-query" type="search" name="search" placeholder="Search the dataset, e.g. Rampage or Deadpool" aria-describedby="search-help" aria-controls="results">
           <button type="submit">Search</button>
         </form>
-        <p id="search-help">Search trailer titles in our collected dataset. Up to 50 matching trailers, ordered by views.</p>
+        <p id="local-search" hidden>This preview searches the saved trailers. <a href="https://mfcarlin.webdev.iyaserver.com/acad274/matthew-copy/ember-website/index.html#search-query">Search the class database on the hosted site</a>.</p>
+        <p id="search-help">Box-office data covers movie releases from 2000–2024 only. The ranked trailers use YouTube engagement recorded in November 2017.</p>
         <p id="search-status" role="status" aria-atomic="true"></p>
         <noscript><p>Enable JavaScript to search the trailer dataset.</p></noscript>
       </section>
@@ -107,14 +109,32 @@
     <footer class="content-width">Ember · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
   </div>
   <script src="popbox.js"></script>
+  <script src="ranking-snapshot.js"></script>
   <script src="spiral.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('local-search').hidden = false;
+      document.getElementById('search-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const term = document.getElementById('search-query').value.trim().toLowerCase();
+        const matches = term ? window.emberRankingSnapshot.filter(row => row.title.toLowerCase().includes(term)) : [];
+        const list = document.createElement('ul');
+        for (const row of matches) {
+          const item = document.createElement('li');
+          item.textContent = row.title + ' · ' + Number(row.views).toLocaleString() + ' views';
+          list.append(item);
+        }
+        document.getElementById('results').replaceChildren(list);
+        document.getElementById('search-status').textContent = !term ? 'Enter a trailer title.' :
+          matches.length ? 'Matches in the saved trailers: ' + matches.length : 'No match among the saved trailers.';
+      });
+    }
     let data = [];
     // Keep the homepage and API on the same PHP website.
     let jsonurl = "../api/search-trailers.php";
 
-    $(document).ready(function() {
+    if (location.protocol !== "file:") $(document).ready(function() {
       $("#search-form").on("submit", function(event) {
         event.preventDefault();
         let search = $("#search-query").val().trim();

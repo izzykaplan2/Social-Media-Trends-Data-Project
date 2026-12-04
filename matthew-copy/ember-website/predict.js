@@ -89,8 +89,8 @@
     });
     if (called) {
       const i = rows.findIndex(r => r.yours), name = rows[i].title;
-      verdict.textContent = i === 0 ? `${name} would top today’s list.`
-        : i === rows.length - 1 ? `${name} would land just below today’s top 6.`
+      verdict.textContent = i === 0 ? `${name} would top the dataset ranking.`
+        : i === rows.length - 1 ? `${name} would land just below the dataset’s top six.`
         : `${name} would land at #${i + 1}, between ${rows[i - 1].title} and ${rows[i + 1].title}.`;
     }
   }

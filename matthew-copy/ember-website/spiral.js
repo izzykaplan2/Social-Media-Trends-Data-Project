@@ -3,7 +3,7 @@
 // 2. Scroll: an ember wash sweeps right to left from the hero to the trending page, then the top 6 trailer cards spiral down around
 //    an invisible rod, wrapped by one continuous see-through film ribbon.
 // 3. The cards combine into a YouTube-style grid with search, ranking chips and a Next arrow.
-// Live rows come from ../api/top-trailers.php. If that can't be reached, labelled sample cards show instead.
+// Live rows come from ../api/top-trailers.php. If that can't be reached, the dated archive snapshot is displayed.
 (function () {
   const TOP = 6;
   const $ = id => document.getElementById(id);
@@ -14,16 +14,6 @@
   const wipe = $('ember-wipe'), wipeBand = wipe && wipe.firstElementChild;
   const hero = document.querySelector('.hero');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  // SAMPLE ONLY: invented numbers, shown when the database feed isn't reachable.
-  const SAMPLE = [
-    { title: 'Sample trailer A', views: 412000, likes: 21000, comment_count: 1900 },
-    { title: 'Sample trailer B', views: 188000, likes: 15600, comment_count: 1700 },
-    { title: 'Sample trailer C', views: 96000, likes: 9800, comment_count: 1100 },
-    { title: 'Sample trailer D', views: 530000, likes: 48000, comment_count: 5200 },
-    { title: 'Sample trailer E', views: 260000, likes: 14000, comment_count: 1500 },
-    { title: 'Sample trailer F', views: 140000, likes: 9800, comment_count: 700 }
-  ];
 
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = t => t * t * (3 - 2 * t);
@@ -138,7 +128,7 @@
   }
 
   // ---------- 2. Cards ----------
-  let rows = [], cards = [], sortKey = 'eng', order = [];
+  let collection = [], cards = [], sortKey = 'eng', source = '';
 
   function popcornBadge(n) {
     // Each rank gets its own piece of popcorn from the artwork, with the number on top.
@@ -200,15 +190,33 @@
     }
   }
 
-  function build(data, isSample) {
-    rows = data.map(r => {
-      const views = +r.views, likes = +r.likes, comments = +r.comment_count;
+  function build(data, saved) {
+    collection = data.map(r => {
+      const views = Number(r.views), likes = Number(r.likes), comments = Number(r.comment_count);
       return { ...r, views, likes, comments, eng: views ? (likes + comments) / views : 0 };
-    }).sort((a, b) => b.eng - a.eng).slice(0, TOP);
+    });
+    source = saved ? 'Saved Dec 4, 2026' : 'Class database';
+    window.emberTop = { rows: ranked('eng').map(r => ({ title: r.title, eng: r.eng })), isSample: false };
+    dispatchEvent(new CustomEvent('ember:top'));
+    setTarget(100);
+    loaded = true;
+    sortBy(sortKey);
+  }
 
-    const topEng = rows[0] ? rows[0].eng : 1;
+  function ranked(key) {
+    return [...collection].sort((a, b) => b[key] - a[key] || b.views - a.views ||
+      a.video_id.localeCompare(b.video_id)).slice(0, TOP);
+  }
+
+  function sortBy(key) {
+    sortKey = key;
+    const rows = ranked(key);
+    const metric = key === 'eng' ? 'engagement' : key;
+    $('trending-title').textContent = (rows.length ? 'Top ' + rows.length : 'Top trailers') + ' by ' + metric;
+    $('rank-source').textContent = collection.length ? source + ' · ' + collection.length + ' trailers' +
+      (key === 'eng' ? ' · (Likes + comments) ÷ views' : '') : 'No trailers available.';
     cards.forEach(c => c.remove());
-    cards = rows.map(t => {
+    cards = rows.map((t, rank) => {
       const el = document.createElement('article');
       el.className = 'rank-card';
       el.innerHTML = `<div class="pop-rank"></div><div class="rank-thumb"></div>
@@ -217,35 +225,24 @@
         <div class="rank-bar"><span></span></div></div>`;
       if (t.video_id && /^[\w-]{6,20}$/.test(t.video_id)) {
         const img = document.createElement('img');
-        img.src = 'https://i.ytimg.com/vi/' + t.video_id + '/hqdefault.jpg';
+        // The archived Showman upload lost its thumbnail. Use the studio's UK trailer artwork.
+        img.src = t.video_id === 'jr9QtXwC9vc'
+          ? 'assets/greatest-showman-trailer.jpg'
+          : 'https://i.ytimg.com/vi/' + t.video_id + '/hqdefault.jpg';
         img.alt = '';
         el.querySelector('.rank-thumb').append(img);
       }
       el.querySelector('h3').textContent = t.title;   // database text stays plain text
       const s = el.querySelectorAll('.rank-stats strong');
-      s[0].textContent = (t.eng * 100).toFixed(1) + '%';
+      s[0].textContent = key === 'eng' ? (t.eng * 100).toFixed(1) + '%' : fmt(t[key]);
+      s[0].parentElement.lastChild.textContent = ' ' + metric;
       s[1].textContent = fmt(t.views);
-      el.querySelector('.rank-bar span').style.width = Math.round(t.eng / topEng * 100) + '%';
+      s[1].parentElement.hidden = key === 'views';
+      el.querySelector('.rank-bar span').style.width = (rows[0][key] ? 100 * t[key] / rows[0][key] : 0) + '%';
+      el.querySelector('.pop-rank').innerHTML = popcornBadge(rank + 1);
+      el.dataset.rank = rank;
       stage.append(el);
       return el;
-    });
-
-    wrap.classList.toggle('is-sample', isSample);
-    // Share the top 6 with the Build a trailer lineup (predict.js).
-    window.emberTop = { rows: rows.map(r => ({ title: r.title, eng: r.eng })), isSample };
-    dispatchEvent(new CustomEvent('ember:top'));
-    setTarget(100);
-    loaded = true;
-        sortBy('eng');
-  }
-
-  // Ranking chips: re-rank the six cards. The popcorn badges renumber and the cards glide to their new spots.
-  function sortBy(key) {
-    sortKey = key;
-    order = rows.map((r, i) => i).sort((a, b) => rows[b][key] - rows[a][key]);
-    order.forEach((cardIndex, rank) => {
-      cards[cardIndex].querySelector('.pop-rank').innerHTML = popcornBadge(rank + 1);
-      cards[cardIndex].dataset.rank = rank;
     });
     document.querySelectorAll('.sort-chips button, .side [data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === key)));
     onScroll();
@@ -405,10 +402,21 @@
   new ResizeObserver(onScroll).observe(stage);
   reduceMotion.addEventListener('change', onScroll);
 
-  fetch('../api/top-trailers.php?limit=' + TOP)
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => Array.isArray(d) && d.length ? build(d, false) : build(SAMPLE, true))
-    .catch(() => build(SAMPLE, true));
+  async function loadRanking() {
+    if (location.protocol !== 'file:') {
+      try {
+        const response = await fetch('../api/top-trailers.php?scope=collection', { cache: 'no-store' });
+        if (response.ok && response.headers.get('X-Ember-Ranking') === 'trailer-collection-v2') {
+          const data = await response.json();
+          if (Array.isArray(data)) return build(data, false);
+        }
+      } catch {
+        // A saved result keeps the archive readable during a server outage.
+      }
+    }
+    build(window.emberRankingSnapshot, true);
+  }
+  loadRanking();
 })();
 
 // ---------- Sidebar: docks beside the grid on wide screens, opens as a drawer from the menu button ----------
@@ -446,7 +454,16 @@
   });
   const close = () => { if (drawer) { drawer = false; render(); } };
   scrim.addEventListener('click', close);
-  side.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+  side.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    close();
+    if (link.hash === '#trailer-search') {
+      e.preventDefault();
+      document.getElementById('trailer-search').scrollIntoView({ block: 'start' });
+      document.getElementById('search-query').focus({ preventScroll: true });
+    }
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer) { close(); btn.focus(); } });
   render();
 })();
