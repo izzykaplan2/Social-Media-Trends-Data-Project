@@ -9,3 +9,6 @@ __pycache__/
 
 # DB credentials
 api/config.php
+**/config.php
+**/boxoffice-config.php
+*.zip
