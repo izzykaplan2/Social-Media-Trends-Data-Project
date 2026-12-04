@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | EMBER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="interior">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site">
+    <img class="glow glow-upper" src="assets/upper-glow.svg" alt="" aria-hidden="true">
+    <img class="glow glow-lower" src="assets/lower-glow.svg" alt="" aria-hidden="true">
+    <header class="site-header">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
+        <div class="nav-links">
+          <a href="index.html">Explore</a>
+          <a href="analytics.html">Analytics</a>
+          <a href="resources.html">Resources</a>
+          <a href="narrative.html">Narrative</a>
+          <a href="about.html" aria-current="page">About</a>
+        </div>
+      </nav>
+    </header>
+    <main id="main" class="page content-width">
+      <section class="about" aria-labelledby="purpose-title">
+        <p class="eyebrow">About this project</p>
+        <h1 id="purpose-title">About Ember</h1>
+        <p class="purpose-copy">Movie trailers are a major part of how films are marketed, but it’s hard to tell which ones actually connect with audiences. Ember looks at YouTube engagement data (views, likes, comments, trailer length, genre, and studio) to identify trends in trailer popularity and to explore how online engagement relates to audience interest and, potentially, box office performance.</p>
+        <h2 id="engagement">How we rank engagement</h2>
+        <p class="purpose-copy">Engagement = (likes + comments) ÷ views, using each trailer’s highest recorded view count. Across all collection dates, we rank film and TV trailers, including teasers. Each homepage filter selects the top six from the whole trailer collection. We omit a holiday advertisement and a trailer discussion video. Each video appears once. A smaller audience can earn a high rate.</p>
+
+
+        <h2 class="assumptions-title" id="assumptions">Assumptions</h2>
+        <ol class="assumptions">
+          <li><span aria-hidden="true">01</span>YouTube engagement (views, likes, comments) is a reasonable signal of audience interest in a trailer.</li>
+          <li><span aria-hidden="true">02</span>Trailer length and genre are useful ways to group and compare trailers.</li>
+          <li><span aria-hidden="true">03</span>Engagement numbers are a snapshot taken when the data was collected. Comparisons need to account for collection dates and time since publication.</li>
+          <li><span aria-hidden="true">04</span>Box office results come from a separate source, so any link to engagement is exploratory. We report correlation, not cause.</li>
+        </ol>
+      </section>
+    </main>
+    <footer class="content-width">Ember · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
+  </div>
+</body>
+</html>

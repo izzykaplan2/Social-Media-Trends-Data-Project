@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analytics | EMBER</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="interior dash">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site">
+    <img class="glow glow-upper" src="assets/upper-glow.svg" alt="" aria-hidden="true">
+    <img class="glow glow-lower" src="assets/lower-glow.svg" alt="" aria-hidden="true">
+    <header class="site-header">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
+        <div class="nav-links">
+          <a href="index.html">Explore</a>
+          <a href="analytics.html" aria-current="page">Analytics</a>
+          <a href="resources.html">Resources</a>
+          <a href="narrative.html">Narrative</a>
+          <a href="about.html">About</a>
+        </div>
+      </nav>
+    </header>
+    <main id="main" class="page content-width">
+      <h1>Analytics</h1>
+      <p class="intro">Start with trailer views, then compare the films’ worldwide, domestic and international box office totals.</p>
+      <section class="analysis-section" aria-labelledby="attention">
+        <h2 id="attention">Most-viewed trailers</h2>
+        <p>Which movie trailers generate the most attention on YouTube?</p>
+        
+           <script src="https://code.jquery.com/jquery.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /*
+    body {
+      margin: 30px;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+    }
+
+    main {
+      max-width: 1400px;
+      margin: auto;
+      padding: 24px;
+      background: white;
+      border-radius: 12px;
+    }
+
+    h1,
+    .description {
+      text-align: center;
+    }
+*/
+    .description {
+      color: #d1c1b2;
+    }
+
+    .chart-scroll {
+      overflow-x: auto;
+    }
+
+    .chart-container {
+      position: relative;
+      min-width: 1200px;
+      height: 800px;
+    }
+
+    #chartError {
+      color: #ffa888;
+      text-align: center;
+    }
+  </style>
+
+
+    <figure class="chart-figure">
+      <figcaption>YouTube trending dataset · Views</figcaption>
+      <h3>Top 10 most-viewed trailers</h3>
+      <p>The highest recorded view count for each trailer that trended on YouTube in November 2017. The channel that posted each trailer is written on its bar.</p>
+
+      <div class="chart-scroll">
+        <div class="chart-container">
+          <canvas id="myChart"></canvas>
+        </div>
+      </div>
+      <p id="chartError" role="alert"></p>
+    </figure>
+
+  <script>
+    // Display channel names vertically without squeezing the text.
+    const channelLabels = {
+      id: "channelLabels",
+
+      afterDatasetsDraw(chart) {
+        const ctx = chart.ctx;
+        const dataset = chart.data.datasets[0];
+        const bars = chart.getDatasetMeta(0).data;
+
+        bars.forEach(function (bar, index) {
+          const channel = String(dataset.channels[index] ?? "");
+
+          if (!channel) return;
+
+          ctx.save();
+
+          ctx.font = "bold 14px Arial";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          const textLength = ctx.measureText(channel).width;
+          const barHeight = Math.abs(bar.base - bar.y);
+          const fitsInside = barHeight >= textLength + 24;
+
+          let centerY;
+
+          if (fitsInside) {
+            centerY = (bar.y + bar.base) / 2;
+            ctx.fillStyle = "#ffffff";
+          } else {
+            centerY = bar.y - textLength / 2 - 12;
+            ctx.fillStyle = "#222222";
+          }
+
+          ctx.translate(bar.x, centerY);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText(channel, 0, 0);
+
+          ctx.restore();
+        });
+      }
+    };
+
+    // Split long trailer titles into multiple lines.
+    function wrapTitle(title, maxLength = 20) {
+      const words = String(title ?? "").split(/\s+/);
+      const lines = [];
+      let line = "";
+
+      words.forEach(function (word) {
+        const nextLine = line ? line + " " + word : word;
+
+        if (nextLine.length > maxLength && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = nextLine;
+        }
+      });
+
+      if (line) {
+        lines.push(line);
+      }
+
+      return lines;
+    }
+
+    $(document).ready(function () {
+      const jsonurl =
+        "https://mfcarlin.webdev.iyaserver.com/acad274/dbtest.php" +
+        window.location.search;
+
+      $.ajax({
+        url: jsonurl,
+        type: "GET",
+        dataType: "json",
+        cache: false
+      })
+      .done(function (rows) {
+        if (!Array.isArray(rows) || rows.length === 0) {
+          $("#chartError").text("No trailer data was returned.");
+          return;
+        }
+
+        // Match the field aliases returned by your SQL.
+        const topTen = rows
+          .map(function (row) {
+            return {
+              channel: row.channel_name,
+              title: row.trailer_title,
+              views: Number(
+                String(row.views ?? "").replace(/,/g, "")
+              )
+            };
+          })
+          .filter(function (row) {
+            return Number.isFinite(row.views) && row.views > 0;
+          })
+          .sort(function (a, b) {
+            return b.views - a.views;
+          })
+          .slice(0, 10);
+
+        if (topTen.length === 0) {
+          $("#chartError").text("No valid view counts were returned.");
+          return;
+        }
+
+        // Reserve space above the bars for long channel names.
+        const measureContext =
+          document.createElement("canvas").getContext("2d");
+
+        measureContext.font = "bold 14px Arial";
+
+        const labelSpace = Math.ceil(
+          Math.max(...topTen.map(function (row) {
+            return measureContext.measureText(
+              String(row.channel ?? "")
+            ).width;
+          }))
+        ) + 24;
+
+        new Chart(document.getElementById("myChart"), {
+          type: "bar",
+          plugins: [channelLabels],
+
+          data: {
+            labels: topTen.map(function (row) {
+              return wrapTitle(row.title);
+            }),
+
+            datasets: [{
+              label: "Highest recorded views",
+
+              data: topTen.map(function (row) {
+                return row.views;
+              }),
+
+              channels: topTen.map(function (row) {
+                return row.channel;
+              }),
+
+              backgroundColor: "#2878b5",
+              borderColor: "#1d5b8a",
+              borderWidth: 1
+            }]
+          },
+
+          options: {
+            indexAxis: "x",
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+
+            layout: {
+              padding: {
+                top: labelSpace
+              }
+            },
+
+            scales: {
+              x: {
+                title: {
+                  display: true,
+                  text: "Trailer Title"
+                },
+
+                ticks: {
+                  autoSkip: false,
+                  minRotation: 0,
+                  maxRotation: 0,
+                  font: {
+                    size: 11
+                  }
+                },
+
+                grid: {
+                  display: false
+                }
+              },
+
+              y: {
+                beginAtZero: true,
+
+                title: {
+                  display: true,
+                  text: "Views"
+                },
+
+                ticks: {
+                  callback: function (value) {
+                    return Number(value).toLocaleString();
+                  }
+                }
+              }
+            },
+
+            plugins: {
+              legend: {
+                display: false
+              },
+
+              tooltip: {
+                callbacks: {
+                  title: function (items) {
+                    return topTen[items[0].dataIndex].title;
+                  },
+
+                  label: function (context) {
+                    return "Views: " +
+                      context.parsed.y.toLocaleString();
+                  },
+
+                  afterLabel: function (context) {
+                    return "Channel: " +
+                      topTen[context.dataIndex].channel;
+                  }
+                }
+              }
+            }
+          }
+        });
+      })
+      .fail(function (xhr, status, error) {
+        console.error("Could not load JSON:", status, error);
+
+        $("#chartError").text(
+          "Could not load the chart data."
+        );
+      });
+    });
+  </script> 
+        
+		  
+		  <!--second graphic -->
+		  <script src="https://code.jquery.com/jquery.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    #boxOfficeChartSection .revenue-chart-scroll {
+      overflow-x: auto;
+    }
+
+    #boxOfficeChartSection .revenue-chart-container {
+      position: relative;
+      min-width: 1100px;
+      height: 650px;
+    }
+
+    #revenueChartStatus {
+      text-align: center;
+      color: #d1c1b2;
+    }
+
+    #revenueChartStatus.error {
+      color: #ffa888;
+    }
+  </style>
+
+  <figure class="chart-figure" id="boxOfficeChartSection">
+    <figcaption>Box office database · Revenue</figcaption>
+    <h3>What those movies earned</h3>
+    <p>Worldwide, domestic and foreign gross for the films behind the most-viewed trailers.</p>
+
+    <div class="revenue-chart-scroll">
+      <div class="revenue-chart-container">
+        <canvas id="revenueChart" role="img" aria-label="Bar chart comparing movie box office revenue"></canvas>
+      </div>
+    </div>
+    <p id="revenueChartStatus" role="status">Loading revenue data...</p>
+  </figure>
+
+  <script>
+    $(document).ready(function () {
+      const jsonurl =
+        "https://mfcarlin.webdev.iyaserver.com/acad274/datavisboxoffice.php" +
+        window.location.search;
+
+      const statusElement = $("#revenueChartStatus");
+
+      function wrapTitle(title, maxLength = 18) {
+        const words = String(title ?? "").split(/\s+/);
+        const lines = [];
+        let line = "";
+
+        words.forEach(function (word) {
+          const nextLine = line ? line + " " + word : word;
+
+          if (nextLine.length > maxLength && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = nextLine;
+          }
+        });
+
+        if (line) lines.push(line);
+
+        return lines;
+      }
+
+      function parseRevenue(value) {
+        if (value === null || value === undefined) return null;
+
+        const cleaned = String(value).replace(/[$,\s]/g, "");
+
+        if (cleaned === "") return null;
+
+        const number = Number(cleaned);
+
+        return Number.isFinite(number) && number >= 0
+          ? number
+          : null;
+      }
+
+      const fullCurrency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+
+      const compactCurrency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        notation: "compact",
+        maximumFractionDigits: 1
+      });
+
+      $.ajax({
+        url: jsonurl,
+        type: "GET",
+        dataType: "json",
+        cache: false
+      })
+      .done(function (rows) {
+        console.log("Box office data:", rows);
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          statusElement
+            .addClass("error")
+            .text("No movie revenue data was returned.");
+          return;
+        }
+
+        // Match the field names returned by your SQL.
+        const movies = rows
+          .map(function (row) {
+            return {
+              film: row.film,
+              year: row.year,
+              worldwide: parseRevenue(row.worldwide),
+              domestic: parseRevenue(row.domestic),
+              foreign: parseRevenue(row.foreign_gross)
+            };
+          })
+          .filter(function (movie) {
+            return movie.film && (
+              movie.worldwide !== null ||
+              movie.domestic !== null ||
+              movie.foreign !== null
+            );
+          })
+          .sort(function (a, b) {
+            return (b.worldwide ?? -1) - (a.worldwide ?? -1);
+          });
+
+        if (movies.length === 0) {
+          statusElement
+            .addClass("error")
+            .text("No valid movie revenue data was returned.");
+          return;
+        }
+
+        new Chart(document.getElementById("revenueChart"), {
+          type: "bar",
+
+          data: {
+            labels: movies.map(function (movie) {
+              const label = wrapTitle(movie.film);
+
+              if (movie.year) {
+                label.push("(" + movie.year + ")");
+              }
+
+              return label;
+            }),
+
+            datasets: [
+              {
+                label: "Worldwide",
+                data: movies.map(function (movie) {
+                  return movie.worldwide;
+                }),
+                backgroundColor: "#2878b5",
+                borderColor: "#1d5b8a",
+                borderWidth: 1
+              },
+              {
+                label: "Domestic",
+                data: movies.map(function (movie) {
+                  return movie.domestic;
+                }),
+                backgroundColor: "#e58a2b",
+                borderColor: "#b86a1b",
+                borderWidth: 1
+              },
+              {
+                label: "Foreign",
+                data: movies.map(function (movie) {
+                  return movie.foreign;
+                }),
+                backgroundColor: "#39956b",
+                borderColor: "#28734f",
+                borderWidth: 1
+              }
+            ]
+          },
+
+          options: {
+            indexAxis: "x",
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+              x: {
+                title: {
+                  display: true,
+                  text: "Movie"
+                },
+
+                ticks: {
+                  autoSkip: false,
+                  minRotation: 0,
+                  maxRotation: 0,
+                  font: {
+                    size: 11
+                  }
+                },
+
+                grid: {
+                  display: false
+                }
+              },
+
+              y: {
+                beginAtZero: true,
+
+                title: {
+                  display: true,
+                  text: "Box Office Revenue (USD)"
+                },
+
+                ticks: {
+                  callback: function (value) {
+                    return compactCurrency.format(value);
+                  }
+                }
+              }
+            },
+
+            plugins: {
+              legend: {
+                display: true,
+                position: "top"
+              },
+
+              tooltip: {
+                callbacks: {
+                  title: function (items) {
+                    const movie = movies[items[0].dataIndex];
+
+                    return movie.film +
+                      (movie.year ? " (" + movie.year + ")" : "");
+                  },
+
+                  label: function (context) {
+                    return context.dataset.label + ": " +
+                      fullCurrency.format(context.parsed.y);
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        statusElement.text(
+          "Showing " + movies.length +
+          " films. Worldwide revenue includes domestic and foreign revenue."
+        );
+      })
+      .fail(function (xhr, status, error) {
+        console.error("Revenue request failed:", status, error);
+        console.error("Server response:", xhr.responseText);
+
+        const message = status === "parsererror"
+          ? "The PHP page did not return valid JSON. Check its output for PHP or SQL errors."
+          : "Could not load revenue data from datavisboxoffice.php.";
+
+        statusElement
+          .addClass("error")
+          .text(message);
+      });
+    });
+  </script>
+        
+		</section>       
+    </main>
+    <footer class="content-width">Ember · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script>
+    // Match Chart.js text and gridlines to the dark theme
+    Chart.defaults.color = 'rgba(255, 232, 223, 0.6)';
+    Chart.defaults.borderColor = 'rgba(255, 232, 223, 0.08)';
+    Chart.defaults.maintainAspectRatio = false;
+  </script>
+  <script src="izzycharts/films-data.js"></script>
+  <script src="izzycharts/static-charts.js?v=2"></script>
+</body>
+</html>
