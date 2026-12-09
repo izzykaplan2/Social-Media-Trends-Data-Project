@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conclusions | EMBER</title>
+
+  <script src="https://code.jquery.com/jquery.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #0e0e14;
+      --panel: #16161f;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f2efe9;
+      --muted: #a9a49b;
+      --ember: #ff6a2b;
+      --gold: #c4861a;   /* chart: movies / sleeper hits / total reach */
+      --blue: #2f9be0;   /* chart: trend line / overhyped / per-view */
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    .skip-link { position: absolute; left: -9999px; }
+    .skip-link:focus { left: 16px; top: 16px; background: var(--ember); color: #000; padding: 8px 12px; z-index: 100; }
+
+    /* header */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 32px;
+      background: rgba(14, 14, 20, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; letter-spacing: 0.12em; }
+    .logo img { height: 28px; }
+    .site-nav { display: flex; gap: 26px; }
+    .site-nav a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
+    .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--text); }
+    .site-nav a[aria-current="page"] { border-bottom: 2px solid var(--ember); padding-bottom: 2px; }
+
+    /* hero */
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 90px 32px 60px;
+      text-align: center;
+    }
+    .hero .glow { position: absolute; left: 50%; transform: translateX(-50%); width: 900px; max-width: none; opacity: 0.6; pointer-events: none; }
+    .hero .glow.top { top: -200px; }
+    .kicker { color: var(--ember); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; font-weight: 700; margin: 0 0 10px; }
+    .hero h1 { position: relative; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.1; margin: 0 auto 18px; max-width: 820px; }
+    .hero p { position: relative; color: var(--muted); max-width: 640px; margin: 0 auto; font-size: 1.1rem; }
+
+    /* claim jump links */
+    .jump {
+      position: sticky; top: 57px; z-index: 40;
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 16px;
+      background: rgba(14, 14, 20, 0.92);
+      border-bottom: 1px solid var(--line);
+    }
+    .jump a {
+      text-decoration: none; font-size: 0.9rem; color: var(--muted);
+      border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
+    }
+    .jump a:hover, .jump a.active { color: var(--text); border-color: var(--ember); }
+
+    /* claim sections */
+    main { max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+    .claim { padding: 80px 0 40px; scroll-margin-top: 110px; border-bottom: 1px solid var(--line); }
+    .claim h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.15; margin: 0 0 22px; max-width: 760px; }
+    .stat-row { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 26px; }
+    .big-stat { font-size: clamp(2.6rem, 6vw, 4.2rem); font-weight: 800; color: var(--ember); line-height: 1; }
+    .stat-label { color: var(--muted); max-width: 520px; font-size: 1.05rem; }
+    .chart-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 22px 14px;
+    }
+    .chart-box { position: relative; width: 100%; }
+    .chart-status { color: var(--muted); font-size: 0.9rem; margin: 10px 0 0; }
+    .chart-status.error { color: #ff8a80; }
+    .takeaway { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; margin-top: 28px; }
+    .takeaway p { margin: 0 0 12px; font-size: 1.05rem; }
+    .caveat {
+      color: var(--muted); font-size: 0.9rem;
+      border-left: 3px solid var(--line); padding-left: 14px; align-self: start;
+    }
+    .caveat strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    .next {
+      display: inline-block; margin-top: 18px;
+      text-decoration: none; font-weight: 700;
+      background: var(--ember); color: #160a04;
+      padding: 10px 20px; border-radius: 999px;
+    }
+    .next:hover { filter: brightness(1.1); }
+
+    /* wrap-up */
+    .wrap { padding: 80px 0 20px; text-align: center; }
+    .wrap h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); margin: 0 0 18px; }
+    .wrap p { color: var(--muted); max-width: 700px; margin: 0 auto 26px; font-size: 1.1rem; }
+    .wrap .links { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+    .wrap .links .next { margin-top: 0; }
+    .ghost { text-decoration: none; border: 1px solid var(--ember); border-radius: 999px; padding: 10px 20px; font-weight: 700; }
+
+    .chart-lead { font-size: 1.05rem; max-width: 820px; margin: 0 0 18px; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .swatch.gold { background: var(--gold); }
+    .swatch.blue { background: var(--blue); }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 40px 24px; border-top: 1px solid var(--line); }
+
+    @media (max-width: 760px) {
+      .site-header { padding: 12px 16px; }
+      .site-nav { gap: 14px; }
+      .site-nav a { font-size: 0.85rem; }
+      .takeaway { grid-template-columns: 1fr; }
+      .jump { top: 53px; }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="logo" href="index.html"><img src="assets/flame.svg" alt=""> EMBER</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Explore</a>
+      <a href="analytics.html" aria-current="page">Conclusions</a>
+      <a href="resources.html">Resources</a>
+      <a href="narrative.html">Narrative</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <img class="glow top" src="assets/upper-glow.svg" alt="">
+    <p class="kicker">Conclusions</p>
+    <h1>Does trailer hype predict a hit?</h1>
+    <p>We matched <span id="movieCount">dozens of</span> movies' YouTube trailers to what they earned at the box office. Here's what the numbers say.</p>
+  </section>
+
+  <nav class="jump" aria-label="Findings">
+    <a href="#claim1">1. Hype vs. box office</a>
+    <a href="#claim2">2. Loud fans vs. big audiences</a>
+    <a href="#claim3">3. Overhyped &amp; sleeper hits</a>
+  </nav>
+
+  <main id="main">
+
+    <!-- ============ CLAIM 1 ============ -->
+    <section class="claim" id="claim1">
+      <p class="kicker">Finding 1</p>
+      <h2>A hyped-up trailer doesn't always mean a successful movie.</h2>
+      <div class="stat-row">
+        <div class="big-stat" id="c1Stat">--</div>
+        <div class="stat-label" id="c1Label">of the difference in box office is explained by trailer views.</div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-box" style="height: 520px;">
+          <canvas id="c1Chart" role="img" aria-label="Scatter plot of trailer views against worldwide box office"></canvas>
+        </div>
+        <p class="chart-status" id="c1Status" role="status">Loading data...</p>
+      </div>
+
+      <div class="takeaway">
+        <div>
+          <p>In the chart above, each dot represents a movie. If trailer hype decided hits, the dots would track the blue line closely. They don't: movies with nearly the same trailer views earned wildly different amounts. We expected hype to be a strong predictor, and the data says it barely is.</p>
+          <p>Some movies do follow the line. <strong>Christopher Robin</strong> drew about 14 million trailer views and earned close to what that predicts. But <strong>Bohemian Rhapsody</strong> had a similar 14 million views and made over $900 million, while <strong>Uncle Drew</strong>, with 15 million, made under $50 million.</p>
+          <a class="next" href="#claim2">So what does matter? &rarr;</a>
+        </div>
+        <div class="caveat">
+          <strong>Keep in mind</strong>
+          Trailers that trended on YouTube in 2017&ndash;18 only. Hover a dot to see the movie.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CLAIM 2 ============ -->
+    <section class="claim" id="claim2">
+      <p class="kicker">Finding 2</p>
+      <h2>Movies hyped up on social media don't always turn into big box office.</h2>
+      <div class="stat-row">
+        <div class="big-stat" id="c2Stat">--</div>
+        <div class="stat-label" id="c2Label">is the trailer number that tracks box office best.</div>
+      </div>
+      <p class="chart-lead">By "loud fans" we mean trailers with lots of likes and comments for their audience size. In the chart below, <span class="swatch gold"></span><strong>gold bars</strong> show totals, how many people watched, liked or commented. <span class="swatch blue"></span><strong>Blue bars</strong> show likes and comments <em>per view</em>, how passionate each viewer was. Longer bars mean the number tracks box office more closely.</p>
+
+      <div class="chart-card">
+        <div class="chart-box" style="height: 360px;">
+          <canvas id="c2Chart" role="img" aria-label="Bar chart of how strongly each trailer metric predicts box office"></canvas>
+        </div>
+        <p class="chart-status" id="c2Status" role="status">Loading data...</p>
+      </div>
+
+      <div class="takeaway">
+        <div>
+          <p><span id="c2Takeaway">Compare the gold bars with the blue ones.</span> (Each bar is a correlation, r: 1 is a perfect match, 0 is no link.)</p>
+          <p>A trailer flooded with likes and comments from a small, devoted fanbase looks exciting online, but that buzz does little to sell tickets.</p>
+          <a class="next" href="#claim3">Who beat the odds? &rarr;</a>
+        </div>
+        <div class="caveat">
+          <strong>Keep in mind</strong>
+          Correlation isn't causation. Bigger movies also have bigger marketing budgets, which drive both views and ticket sales.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CLAIM 3 ============ -->
+    <section class="claim" id="claim3">
+      <p class="kicker">Finding 3</p>
+      <h2>Some movies beat their hype, and others fell well short of it.</h2>
+      <div class="stat-row">
+        <div class="big-stat" id="c3Stat">--</div>
+        <div class="stat-label" id="c3Label">movies earned at least double, or half or less, of what their trailer views predicted.</div>
+      </div>
+      <p class="chart-lead">Using the trend line from Finding 1, every movie gets an "expected" box office based on its trailer views. In the chart below, <span class="swatch gold"></span><strong>gold bars</strong> are sleeper hits: movies that made more than expected. <span class="swatch blue"></span><strong>Blue bars</strong> are overhyped: movies that made less. The longer the bar, the bigger the gap.</p>
+
+      <div class="chart-card">
+        <div class="chart-box" style="height: 600px;">
+          <canvas id="c3Chart" role="img" aria-label="Diverging bar chart of movies that earned far more or far less than their trailer views predicted"></canvas>
+        </div>
+        <p class="chart-status" id="c3Status" role="status">Loading data...</p>
+      </div>
+
+      <div class="takeaway">
+        <div>
+          <p>Some of the biggest box office stories are movies the internet underestimated, and some of the most-watched trailers led to disappointing results.</p>
+          <p><strong>Sanju</strong> had the most-watched trailers in the dataset, driven by a huge Indian YouTube audience, but earned a fraction of what that hype predicted. <strong>Bohemian Rhapsody</strong> earned about four times its expected total.</p>
+        </div>
+        <div class="caveat">
+          <strong>Keep in mind</strong>
+          "Expected" is a simple estimate from trailer views alone. It ignores budget, release date, reviews and star power.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WRAP-UP ============ -->
+    <section class="wrap">
+      <p class="kicker">The verdict</p>
+      <h2>Hype gets attention. It doesn't guarantee a hit.</h2>
+      <p>Trailer views give a rough signal at best, and fan passion per view gives almost none. Some of the biggest box office stories are the movies the internet underestimated.</p>
+      <div class="links">
+        <a class="next" href="narrative.html">Walk through the story</a>
+        <a class="ghost" href="resources.html">Sources &amp; further reading</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>Ember &middot; ACAD 274 Designing Interactive Data Systems &middot; USC Iovine and Young Academy</footer>
+
+  <script>
+    $(document).ready(function () {
+      // PHP data pages live in the EmberSite08 folder next to this page
+      const API = "EmberSite08/";
+      const C1_URL = API + "c1_hype_vs_box.php";
+      const C2_URL = API + "c2_engagement_predictors.php";
+      const C3_URL = API + "c3_hype_vs_hits.php";
+
+      const GOLD = "#c4861a";
+      const BLUE = "#2f9be0";
+      const GRID = "rgba(255,255,255,0.08)";
+
+      Chart.defaults.color = "#a9a49b";
+      Chart.defaults.font.family = '"Helvetica Neue", Arial, sans-serif';
+      Chart.defaults.plugins.tooltip.backgroundColor = "rgba(10,10,14,0.95)";
+      Chart.defaults.plugins.tooltip.borderColor = "rgba(255,255,255,0.15)";
+      Chart.defaults.plugins.tooltip.borderWidth = 1;
+      Chart.defaults.plugins.tooltip.padding = 10;
+
+      const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+      const count = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
+      function fail(statusEl, file) {
+        return function (xhr, s, error) {
+          console.error(file + " failed:", s, error, xhr.responseText);
+          statusEl.addClass("error").text(s === "parsererror"
+            ? file + " did not return valid JSON. Check its output for PHP or SQL errors."
+            : "Could not load data from " + file + ".");
+        };
+      }
+
+      // highlight the jump link for the section on screen
+      const jumpLinks = $(".jump a");
+      $(window).on("scroll", function () {
+        let current = "";
+        $(".claim").each(function () {
+          if (window.scrollY >= $(this).offset().top - 160) current = this.id;
+        });
+        jumpLinks.removeClass("active").filter('[href="#' + current + '"]').addClass("active");
+      });
+
+      // ============ CLAIM 1: scatter ============
+      // SQL is in c1_hype_vs_box.php
+      $.ajax({ url: C1_URL, dataType: "json", cache: false })
+      .done(function (rows) {
+        const status = $("#c1Status");
+        const movies = (rows || []).map(function (row) {
+          return { film: row.film, year: row.year, genre: row.genre, x: Number(row.trailer_views), y: Number(row.worldwide) };
+        }).filter(function (m) { return m.x > 0 && m.y > 0; });
+
+        if (movies.length < 3) { status.addClass("error").text("Not enough movie data was returned."); return; }
+
+        // trend line + r on log scales
+        const lx = movies.map(function (m) { return Math.log(m.x); });
+        const ly = movies.map(function (m) { return Math.log(m.y); });
+        const mean = function (a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; };
+        const ax = mean(lx), ay = mean(ly);
+        let sxy = 0, sxx = 0, syy = 0;
+        for (let i = 0; i < lx.length; i++) {
+          sxy += (lx[i] - ax) * (ly[i] - ay);
+          sxx += (lx[i] - ax) ** 2;
+          syy += (ly[i] - ay) ** 2;
+        }
+        const slope = sxy / sxx, intercept = ay - slope * ax, r = sxy / Math.sqrt(sxx * syy);
+        const xs = movies.map(function (m) { return m.x; });
+        const trend = [Math.min.apply(null, xs), Math.max.apply(null, xs)].map(function (x) {
+          return { x: x, y: Math.exp(intercept + slope * Math.log(x)) };
+        });
+
+        $("#movieCount").text(movies.length);
+        $("#c1Stat").text(Math.round(r * r * 100) + "%");
+        $("#c1Label").text("of the difference in box office is explained by trailer views (r = " + r.toFixed(2) + " across " + movies.length + " movies).");
+
+        new Chart(document.getElementById("c1Chart"), {
+          type: "scatter",
+          data: {
+            datasets: [
+              { label: "Movies", data: movies, backgroundColor: GOLD, borderColor: "#16161f", borderWidth: 2, pointRadius: 6, pointHoverRadius: 9 },
+              { label: "Trend line", type: "line", data: trend, borderColor: BLUE, borderWidth: 2, pointRadius: 0, fill: false }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                type: "logarithmic",
+                title: { display: true, text: "Trailer views on YouTube (log scale)" },
+                ticks: { callback: function (v) { const d = v / Math.pow(10, Math.floor(Math.log10(v))); return [1, 2, 5].indexOf(Math.round(d)) > -1 ? count.format(v) : ""; } },
+                grid: { color: GRID }
+              },
+              y: {
+                type: "logarithmic",
+                title: { display: true, text: "Worldwide box office (log scale)" },
+                ticks: { callback: function (v) { const d = v / Math.pow(10, Math.floor(Math.log10(v))); return [1, 2, 5].indexOf(Math.round(d)) > -1 ? money.format(v) : ""; } },
+                grid: { color: GRID }
+              }
+            },
+            plugins: {
+              legend: { position: "top" },
+              tooltip: {
+                filter: function (item) { return item.datasetIndex === 0; },
+                callbacks: {
+                  title: function (items) { const m = items[0].raw; return m.film + (m.year ? " (" + m.year + ")" : ""); },
+                  label: function (ctx) {
+                    const m = ctx.raw;
+                    return ["Trailer views: " + count.format(m.x), "Box office: " + money.format(m.y), "Genre: " + (m.genre || "n/a")];
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        status.text("Showing " + movies.length + " movies whose trailers trended on YouTube in 2017-18.");
+      })
+      .fail(fail($("#c1Status"), "c1_hype_vs_box.php"));
+
+      // ============ CLAIM 2: predictor bars ============
+      // SQL is in c2_engagement_predictors.php
+      $.ajax({ url: C2_URL, dataType: "json", cache: false })
+      .done(function (rows) {
+        const status = $("#c2Status");
+        const row = (rows || [])[0] || {};
+        const n = Number(row.movies);
+        const metrics = [
+          { metric: "Views",             type: "reach",     r: row.r_views },
+          { metric: "Likes",             type: "reach",     r: row.r_likes },
+          { metric: "Comments",          type: "reach",     r: row.r_comments },
+          { metric: "Likes per view",    type: "intensity", r: row.r_likes_per_view },
+          { metric: "Comments per view", type: "intensity", r: row.r_comments_per_view }
+        ].map(function (m) {
+          return { metric: m.metric, type: m.type, r: (m.r === null || m.r === undefined) ? NaN : Number(m.r) };
+        }).filter(function (m) { return Number.isFinite(m.r); });
+
+        if (metrics.length === 0) { status.addClass("error").text("No metric data was returned."); return; }
+
+        const best = metrics.reduce(function (a, b) { return b.r > a.r ? b : a; });
+        const avg = function (type) {
+          const list = metrics.filter(function (m) { return m.type === type; });
+          return list.reduce(function (s, m) { return s + m.r; }, 0) / list.length;
+        };
+        $("#c2Stat").text(best.metric);
+        $("#c2Takeaway").text(avg("reach") > avg("intensity")
+          ? "The gold bars are longer than the blue ones: reaching a lot of people tracks box office better than how much those people liked or commented."
+          : "Surprisingly, the blue bars are as long as or longer than the gold ones: per-view engagement tracks box office at least as well as total reach.");
+        $("#c2Label").text("tracks box office best (r = " + best.r.toFixed(2) + "). Total reach averages r = " + avg("reach").toFixed(2) + "; engagement per view averages r = " + avg("intensity").toFixed(2) + ".");
+
+        const valueLabels = {
+          id: "valueLabels",
+          afterDatasetsDraw: function (chart) {
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.font = "700 13px 'Helvetica Neue', Arial, sans-serif";
+            ctx.fillStyle = "#f2efe9";
+            ctx.textBaseline = "middle";
+            chart.data.datasets.forEach(function (ds, di) {
+              chart.getDatasetMeta(di).data.forEach(function (bar, i) {
+                const v = ds.data[i];
+                if (v === null) return;
+                ctx.textAlign = v >= 0 ? "left" : "right";
+                ctx.fillText(v.toFixed(2), bar.x + (v >= 0 ? 6 : -6), bar.y);
+              });
+            });
+            ctx.restore();
+          }
+        };
+
+        new Chart(document.getElementById("c2Chart"), {
+          type: "bar",
+          data: {
+            labels: metrics.map(function (m) { return m.metric; }),
+            datasets: [
+              { label: "Total reach (how many people)", data: metrics.map(function (m) { return m.type === "reach" ? m.r : null; }), backgroundColor: GOLD, borderRadius: 4, barThickness: 26 },
+              { label: "Engagement per view (how passionate)", data: metrics.map(function (m) { return m.type === "intensity" ? m.r : null; }), backgroundColor: BLUE, borderRadius: 4, barThickness: 26 }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { right: 44 } },
+            datasets: { bar: { grouped: false } },
+            scales: {
+              x: {
+                min: Math.min(-0.2, Math.floor(Math.min.apply(null, metrics.map(function (m) { return m.r; })) * 10) / 10),
+                max: 1,
+                title: { display: true, text: "Correlation with worldwide box office (r)" },
+                grid: { color: function (c) { return c.tick.value === 0 ? "rgba(255,255,255,0.35)" : GRID; } }
+              },
+              y: { grid: { display: false }, ticks: { color: "#f2efe9" } }
+            },
+            plugins: {
+              legend: { position: "top" },
+              tooltip: { callbacks: { label: function (ctx) { return "r = " + Number(ctx.raw).toFixed(2) + " across " + n + " movies"; } } }
+            }
+          },
+          plugins: [valueLabels]
+        });
+
+        status.text("Box office and counts are on a log scale. Based on " + n + " movies.");
+      })
+      .fail(fail($("#c2Status"), "c2_engagement_predictors.php"));
+
+      // ============ CLAIM 3: overhyped vs sleeper hits ============
+      // SQL is in c3_hype_vs_hits.php
+      const SHOW_EACH = 8;
+      $.ajax({ url: C3_URL, dataType: "json", cache: false })
+      .done(function (rows) {
+        const status = $("#c3Status");
+        const movies = (rows || []).map(function (row) {
+          return {
+            film: row.film, year: row.year, genre: row.genre,
+            views: Number(row.trailer_views), actual: Number(row.worldwide),
+            expected: Number(row.expected), ratio: Number(row.vs_expected), verdict: row.verdict
+          };
+        }).filter(function (m) { return m.ratio > 0; })
+          .sort(function (a, b) { return b.ratio - a.ratio; });
+
+        if (movies.length < 2) { status.addClass("error").text("Not enough movie data was returned."); return; }
+
+        const sleepers = movies.slice(0, SHOW_EACH).filter(function (m) { return m.ratio > 1; });
+        const overhyped = movies.slice(-SHOW_EACH).filter(function (m) { return m.ratio < 1; });
+        const shown = sleepers.concat(overhyped);
+        const nSleeper = movies.filter(function (m) { return m.verdict === "Sleeper hit"; }).length;
+        const nOver = movies.filter(function (m) { return m.verdict === "Overhyped"; }).length;
+
+        $("#c3Stat").text((nSleeper + nOver) + " of " + movies.length);
+        $("#c3Label").text("movies missed their trailer-based prediction by 2x or more: " + nSleeper + " sleeper hits and " + nOver + " overhyped.");
+
+        const times = function (ratio) {
+          return ratio >= 1 ? ratio.toFixed(1) + "x what trailer views predicted" : (1 / ratio).toFixed(1) + "x less than trailer views predicted";
+        };
+
+        new Chart(document.getElementById("c3Chart"), {
+          type: "bar",
+          data: {
+            labels: shown.map(function (m) { return m.film + " (" + m.year + ")"; }),
+            datasets: [
+              { label: "Sleeper hit: earned more than predicted", data: shown.map(function (m) { return m.ratio > 1 ? Math.log2(m.ratio) : null; }), backgroundColor: GOLD, borderRadius: 4, barThickness: 22 },
+              { label: "Overhyped: earned less than predicted", data: shown.map(function (m) { return m.ratio < 1 ? Math.log2(m.ratio) : null; }), backgroundColor: BLUE, borderRadius: 4, barThickness: 22 }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            datasets: { bar: { grouped: false } },
+            scales: {
+              x: {
+                title: { display: true, text: "Actual box office vs. expected from trailer views" },
+                ticks: {
+                  stepSize: 1,
+                  callback: function (v) {
+                    if (v === 0) return "as expected";
+                    return v > 0 ? Math.pow(2, v) + "x" : "1/" + Math.pow(2, -v);
+                  }
+                },
+                grid: { color: function (c) { return c.tick.value === 0 ? "rgba(255,255,255,0.35)" : GRID; } }
+              },
+              y: { grid: { display: false }, ticks: { color: "#f2efe9" } }
+            },
+            plugins: {
+              legend: { position: "top" },
+              tooltip: {
+                callbacks: {
+                  label: function (ctx) {
+                    const m = shown[ctx.dataIndex];
+                    return [times(m.ratio), "Actual: " + money.format(m.actual), "Expected: " + money.format(m.expected), "Trailer views: " + count.format(m.views)];
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        status.text("Top " + sleepers.length + " sleeper hits and " + overhyped.length + " most overhyped, out of " + movies.length + " movies.");
+      })
+      .fail(fail($("#c3Status"), "c3_hype_vs_hits.php"));
+    });
+  </script>
+</body>
+</html>

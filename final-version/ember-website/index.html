@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EMBER explores audience engagement with movie trailers on YouTube.">
+  <title>EMBER — Movie trailer analytics</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-panel">
+      <div class="loader-brand"><img src="assets/flame.svg" alt="">Ember</div>
+    <svg class="pop-box" id="pop-box" viewBox="0 0 240 240" aria-hidden="true">
+      <g id="pop-shadow"></g>
+      <g id="pop-back"></g>
+      <g id="pop-pile"></g>
+      <g id="pop-fall"></g>
+      <g id="pop-front"></g>
+    </svg>
+    <p class="loader-pct"><span id="loader-pct">0</span>%</p>
+    </div>
+  </div>
+  <div class="ember-wipe" id="ember-wipe" aria-hidden="true"><div class="ember-wipe-band"></div></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site site-wide">
+    <img class="glow glow-upper" src="assets/upper-glow.svg" alt="" aria-hidden="true">
+    <img class="glow glow-lower" src="assets/lower-glow.svg" alt="" aria-hidden="true">
+    <header class="site-header">
+      <nav aria-label="Main navigation">
+        <button class="menu-btn" id="menu-btn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open the sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <a class="brand" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
+        <div class="nav-links">
+          <a href="index.html" aria-current="page">Explore</a>
+          <a href="analytics.html">Conclusions</a>
+          <a href="resources.html">Resources</a>
+          <a href="narrative.html">Narrative</a>
+          <a href="about.html">About</a>
+        </div>
+      </nav>
+    </header>
+    <aside class="side" id="side" aria-label="Sidebar">
+      <p class="side-title" id="side-rank">Rank the collection by</p>
+      <ul class="side-group" aria-labelledby="side-rank">
+        <li><button type="button" data-sort="eng" aria-pressed="true">Engagement</button></li>
+        <li><button type="button" data-sort="views" aria-pressed="false">Views</button></li>
+        <li><button type="button" data-sort="likes" aria-pressed="false">Likes</button></li>
+        <li><button type="button" data-sort="comments" aria-pressed="false">Comments</button></li>
+      </ul>
+      <p class="side-title">Dig deeper</p>
+      <ul class="side-group">
+        <li><a href="#hitflop">Hit or flop? Play the game</a></li>
+        <li><a href="analytics.html#claim1">Do trailer views predict box office?</a></li>
+        <li><a href="analytics.html#claim2">Do likes and comments sell tickets?</a></li>
+        <li><a href="analytics.html#claim3">Overhyped vs. sleeper hits</a></li>
+        <li><a href="#trailer-search">Search the dataset</a></li>
+      </ul>
+      <p class="side-title">About the data</p>
+      <ul class="side-group">
+        <li><a href="about.html#engagement">How we rank engagement</a></li>
+        <li><a href="about.html#assumptions">Assumptions</a></li>
+        <li><a href="resources.html">Sources</a></li>
+      </ul>
+    </aside>
+    <div class="side-scrim" id="side-scrim" hidden></div>
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-heading">
+          <p class="eyebrow">YouTube movie trailer analytics</p>
+          <h1 id="hero-title">See what’s heating up</h1>
+        </div>
+<p class="hero-description">Track how trailer length, genre, and audience engagement shape a movie’s buzz before it opens.</p>
+      </section>
+
+      <section class="spiral" id="spiral" aria-labelledby="trending-title">
+        <div class="spiral-stage" id="spiral-stage">
+          <canvas class="reel" aria-hidden="true"></canvas>
+          <div class="spiral-head">
+            <h2 id="trending-title">Top trailers by engagement</h2>
+            <p id="spiral-intro" class="spiral-intro" aria-hidden="true">Trailers and teasers · All recorded view counts</p>
+            <p class="rank-source" id="rank-source" role="status"></p>
+            <div id="spiral-grid-title" class="spiral-grid-title">
+              <div class="sort-chips" role="group" aria-label="Rank the collection by">
+                <button type="button" data-sort="eng" aria-pressed="true">Engagement</button>
+                <button type="button" data-sort="views" aria-pressed="false">Views</button>
+                <button type="button" data-sort="likes" aria-pressed="false">Likes</button>
+                <button type="button" data-sort="comments" aria-pressed="false">Comments</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<!-- ===================== HIT OR FLOP SECTION ===================== -->
+      <style>
+        #hitflop {
+          --hf-bg: #16161f;
+          --hf-line: rgba(255, 255, 255, 0.08);
+          --hf-text: #f2efe9;
+          --hf-muted: #a9a49b;
+          --hf-ember: #ff6a2b;
+          --hf-hit: #c4861a;
+          --hf-flop: #2f9be0;
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 80px 24px;
+          color: var(--hf-text);
+          font-family: "Helvetica Neue", Arial, sans-serif;
+        }
+        #hitflop .hf-kicker { color: var(--hf-ember); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; font-weight: 700; margin: 0 0 10px; }
+        #hitflop h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; }
+        #hitflop .hf-sub { color: var(--hf-muted); font-size: 1.05rem; margin: 0 0 32px; max-width: 640px; }
+      
+        #hitflop .hf-game {
+          display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px;
+          background: var(--hf-bg); border: 1px solid var(--hf-line); border-radius: 20px; padding: 24px;
+        }
+        #hitflop .hf-video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+        #hitflop .hf-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        #hitflop .hf-title { font-size: 1.5rem; font-weight: 800; margin: 0 0 4px; }
+        #hitflop .hf-meta { color: var(--hf-muted); margin: 0 0 18px; }
+        #hitflop .hf-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+        #hitflop .hf-stat { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--hf-line); border-radius: 12px; padding: 12px; text-align: center; }
+        #hitflop .hf-stat b { display: block; font-size: 1.3rem; }
+        #hitflop .hf-stat small { color: var(--hf-muted); font-size: 0.8rem; }
+        #hitflop .hf-ask { font-weight: 700; margin: 0 0 6px; }
+        #hitflop .hf-rule { color: var(--hf-muted); font-size: 0.85rem; margin: 0 0 12px; }
+        #hitflop .hf-buttons { display: flex; gap: 10px; }
+        #hitflop .hf-btn {
+          flex: 1; cursor: pointer; border: 0; border-radius: 999px; padding: 14px 18px;
+          font-size: 1.05rem; font-weight: 800; color: #120a04;
+        }
+        #hitflop .hf-btn.hit { background: var(--hf-hit); }
+        #hitflop .hf-btn.flop { background: var(--hf-flop); }
+        #hitflop .hf-btn:disabled { opacity: 0.35; cursor: default; }
+      
+        /* reveal */
+        #hitflop .hf-reveal { display: none; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--hf-line); }
+        #hitflop .hf-reveal.show { display: block; animation: hfFade 0.3s ease; }
+        #hitflop .hf-result { font-size: 1.2rem; font-weight: 800; margin: 0 0 4px; }
+        #hitflop .hf-result.right { color: #7fd18b; }
+        #hitflop .hf-result.wrong { color: #ff8a80; }
+        #hitflop .hf-revenue { font-size: 2.4rem; font-weight: 800; color: var(--hf-ember); line-height: 1.1; margin: 4px 0; }
+        #hitflop .hf-verdict { color: var(--hf-muted); margin: 0; }
+        #hitflop .hf-score { color: var(--hf-muted); font-size: 0.9rem; margin: 12px 0 0; }
+      
+        /* question pop-up */
+        #hitflop .hf-question {
+          display: none; grid-column: 1 / -1;
+          background: linear-gradient(135deg, rgba(255, 106, 43, 0.16), rgba(255, 106, 43, 0.04));
+          border: 1px solid rgba(255, 106, 43, 0.5); border-radius: 16px;
+          padding: 22px 24px;
+        }
+        #hitflop .hf-question.show { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; animation: hfPop 0.4s ease; }
+        #hitflop .hf-qlabel { color: var(--hf-ember); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 6px; }
+        #hitflop .hf-qtease { color: var(--hf-muted); margin: 0 0 6px; }
+        #hitflop .hf-qtext { font-size: 1.45rem; font-weight: 800; line-height: 1.25; margin: 0 0 8px; }
+        #hitflop .hf-qprogress { color: var(--hf-muted); font-size: 0.85rem; margin: 0; }
+        #hitflop .hf-qactions { display: flex; flex-direction: column; gap: 10px; }
+        #hitflop .hf-qlink {
+          text-decoration: none; text-align: center; font-weight: 800;
+          background: var(--hf-ember); color: #160a04; border-radius: 999px; padding: 12px 20px;
+        }
+        #hitflop .hf-next {
+          cursor: pointer; background: transparent; color: var(--hf-text);
+          border: 1px solid var(--hf-line); border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 0.95rem;
+        }
+        #hitflop .hf-next:hover { border-color: var(--hf-ember); }
+      
+        @keyframes hfFade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes hfPop { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+      
+        @media (max-width: 860px) {
+          #hitflop .hf-game { grid-template-columns: 1fr; }
+          #hitflop .hf-question.show { grid-template-columns: 1fr; }
+        }
+      </style>
+      
+      <section id="hitflop">
+        <p class="hf-kicker">Your guess</p>
+        <h2>Hit or flop?</h2>
+        <p class="hf-sub">Watch the trailer, check its YouTube numbers, and make the call. Each guess unlocks a question our data answers.</p>
+      
+        <div class="hf-game">
+          <div class="hf-video" id="hfVideo"></div>
+      
+          <div>
+            <p class="hf-title" id="hfTitle">Loading trailers...</p>
+            <p class="hf-meta" id="hfMeta"></p>
+      
+            <div class="hf-stats">
+              <div class="hf-stat"><b id="hfViews">--</b><small>views</small></div>
+              <div class="hf-stat"><b id="hfLikes">--</b><small>likes</small></div>
+              <div class="hf-stat"><b id="hfComments">--</b><small>comments</small></div>
+            </div>
+      
+            <p class="hf-ask">Was it a hit or a flop?</p>
+            <p class="hf-rule" id="hfRule"></p>
+            <div class="hf-buttons">
+              <button class="hf-btn hit" id="hfHit" type="button" disabled>Hit</button>
+              <button class="hf-btn flop" id="hfFlop" type="button" disabled>Flop</button>
+            </div>
+      
+            <div class="hf-reveal" id="hfReveal" aria-live="polite">
+              <p class="hf-result" id="hfResult"></p>
+              <p class="hf-revenue" id="hfRevenue"></p>
+              <p class="hf-verdict" id="hfVerdict"></p>
+              <p class="hf-score" id="hfScore"></p>
+            </div>
+          </div>
+      
+          <!-- question pop-up: appears after each guess -->
+          <div class="hf-question" id="hfQuestion" aria-live="polite">
+            <div>
+              <p class="hf-qlabel" id="hfQLabel"></p>
+              <p class="hf-qtease" id="hfQTease"></p>
+              <p class="hf-qtext" id="hfQText"></p>
+              <p class="hf-qprogress" id="hfQProgress"></p>
+            </div>
+            <div class="hf-qactions">
+              <a class="hf-qlink" id="hfQLink" href="analytics.html#claim1">See the answer &rarr;</a>
+              <button class="hf-next" id="hfNext" type="button">Try another trailer</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <script src="hitflop.js"></script>
+      <!-- =================== END HIT OR FLOP SECTION =================== -->
+
+      <section class="search-band" id="trailer-search" aria-labelledby="search-title">
+        <h2 id="search-title"><label for="search-query">Find a trailer</label></h2>
+        <form id="search-form" role="search">
+          <input id="search-query" type="search" name="search" placeholder="Search the dataset, e.g. Rampage or Deadpool" aria-describedby="search-help" aria-controls="results">
+          <button type="submit">Search</button>
+        </form>
+        <p id="search-help">Box-office data covers movie releases from 2000–2024 only. The ranked trailers use YouTube engagement recorded in November 2017.</p>
+        <p id="search-status" role="status" aria-atomic="true"></p>
+        <noscript><p>Enable JavaScript to search the trailer dataset.</p></noscript>
+      </section>
+
+      <div id="boxoffice-results" class="content-width"></div>
+      <div id="results" class="content-width" aria-busy="false"></div>
+    </main>
+    <footer class="content-width">Ember · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
+  </div>
+  <script src="popbox.js"></script>
+  <script src="ranking-snapshot.js"></script>
+  <script src="spiral.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('search-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const term = document.getElementById('search-query').value.trim().toLowerCase();
+        const matches = term ? window.emberRankingSnapshot.filter(row => row.title.toLowerCase().includes(term)) : [];
+        const list = document.createElement('ul');
+        for (const row of matches) {
+          const item = document.createElement('li');
+          item.textContent = row.title + ' · ' + Number(row.views).toLocaleString() + ' views';
+          list.append(item);
+        }
+        document.getElementById('results').replaceChildren(list);
+        document.getElementById('search-status').textContent = !term ? 'Enter a trailer title.' :
+          matches.length ? 'Matches in the saved trailers: ' + matches.length : 'No match among the saved trailers.';
+      });
+    }
+    let data = [];
+    // Keep the homepage and API on the same PHP website.
+    let jsonurl = "../api/search-trailers.php";
+
+    if (location.protocol !== "file:") $(document).ready(function() {
+      $("#search-form").on("submit", function(event) {
+        event.preventDefault();
+        let search = $("#search-query").val().trim();
+        $("#results").empty();
+        $("#boxoffice-results").empty();
+
+        if (search == "") {
+          $("#search-status").text("Enter part of a trailer title to search.");
+          return;
+        }
+
+        loadBoxOffice(search);
+
+        $("#search-status").text("Loading . . .");
+        $("#results").attr("aria-busy", "true");
+        $("#search-form button").prop("disabled", true);
+
+        $.ajax({
+          url: jsonurl,
+          type: "GET",
+          dataType: "json",
+          data: { search: search },
+          timeout: 15000
+        }).done(function(rawdata) {
+          // dataType json already converts the response to an array.
+          if (!Array.isArray(rawdata)) {
+            $("#search-status").text("The server returned an unexpected response.");
+            return;
+          }
+          data = rawdata;
+          output();
+        }).fail(function() {
+          $("#search-status").text("Could not load trailers. Check that the PHP API and database connection are running.");
+        }).always(function() {
+          $("#results").attr("aria-busy", "false");
+          $("#search-form button").prop("disabled", false);
+        });
+      });
+    });
+
+    const output = function() {
+      if (data.length == 0) {
+        $("#search-status").text("No matching trailers found.");
+        return;
+      }
+
+      let table = $("<table>");
+      table.append("<caption>Matching trailers — ordered by views</caption>");
+      table.append("<thead><tr><th scope='col'>Trailer</th><th scope='col'>Channel</th><th scope='col'>Views</th><th scope='col'>Likes</th><th scope='col'>Comments</th><th scope='col'>Last trending date (YY.DD.MM)</th></tr></thead>");
+      let rows = $("<tbody>");
+
+      for (let i = 0; i < data.length; i++) {
+        let row = $("<tr>");
+        // text() displays database values as text, including any HTML characters.
+        row.append($("<td>").text(data[i].title));
+        row.append($("<td>").text(data[i].channel_title));
+        row.append($("<td>").text(data[i].views));
+        row.append($("<td>").text(data[i].likes));
+        row.append($("<td>").text(data[i].comment_count));
+        row.append($("<td>").text(data[i].trending_date));
+        rows.append(row);
+      }
+
+      table.append(rows);
+      let container = $("<div class='table-wrap' tabindex='0' role='region' aria-label='Trailer search results'>");
+      container.append(table);
+      $("#results").append(container);
+      $("#search-status").text("Showing " + data.length + " matching trailer" + (data.length == 1 ? "" : "s") + " below, up to 50. Each trailer appears once, with its highest view count.");
+    };
+
+    // Box office totals for films matching the same search, from the separate box office database.
+    const money = function(value) {
+      let n = Number(value);
+      return isNaN(n) ? value : "$" + n.toLocaleString();
+    };
+
+    const loadBoxOffice = function(search) {
+      $.ajax({
+        url: "../api/boxoffice.php",
+        type: "GET",
+        dataType: "json",
+        data: { search: search },
+        timeout: 15000
+      }).done(function(films) {
+        if (!Array.isArray(films) || films.length == 0) return;
+
+        let table = $("<table>");
+        table.append("<caption>Box office — matching films</caption>");
+        table.append("<thead><tr><th scope='col'>Film</th><th scope='col'>Year</th><th scope='col'>Worldwide</th><th scope='col'>Domestic</th><th scope='col'>Domestic %</th><th scope='col'>Foreign</th></tr></thead>");
+        let rows = $("<tbody>");
+
+        for (let i = 0; i < films.length; i++) {
+          let row = $("<tr>");
+          row.append($("<td>").text(films[i].title));
+          row.append($("<td>").text(films[i].year));
+          row.append($("<td>").text(money(films[i].worldwide)));
+          row.append($("<td>").text(money(films[i].domestic)));
+          row.append($("<td>").text(films[i].domestic_pct ? films[i].domestic_pct + "%" : ""));
+          row.append($("<td>").text(money(films[i].foreign)));
+          rows.append(row);
+        }
+
+        table.append(rows);
+        let container = $("<div class='table-wrap' tabindex='0' role='region' aria-label='Box office results'>");
+        container.append(table);
+        $("#boxoffice-results").append(container);
+      }).fail(function() {
+        $("#boxoffice-results").append($("<p>").text("Could not load box office figures. Check that api/boxoffice.php and its database connection are set up."));
+      });
+    };
+  </script>
+</body>
+</html>
