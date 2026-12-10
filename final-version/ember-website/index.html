@@ -7,6 +7,7 @@
   <title>EMBER — Movie trailer analytics</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="navigation.css">
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">
@@ -70,21 +71,22 @@
 <!-- ===================== HIT OR FLOP SECTION ===================== -->
       <style>
         #hitflop {
-          --hf-bg: #16161f;
+          --hf-bg: var(--panel);
           --hf-line: rgba(255, 255, 255, 0.08);
           --hf-text: #f2efe9;
-          --hf-muted: #a9a49b;
+          --hf-muted: var(--muted);
           --hf-ember: #ff6a2b;
           --hf-hit: #c4861a;
           --hf-flop: #2f9be0;
-          max-width: 1100px;
+          max-width: var(--measure);
           margin: 0 auto;
-          padding: 80px 24px;
+          width: var(--column);
+          padding: var(--section-gap) 0;
           color: var(--hf-text);
-          font-family: "Helvetica Neue", Arial, sans-serif;
+          font-family: inherit;
         }
         #hitflop .hf-kicker { color: var(--hf-ember); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.8rem; font-weight: 700; margin: 0 0 10px; }
-        #hitflop h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; }
+        #hitflop h2 { font-size: var(--section-title); line-height: 1.15; margin: 0 0 12px; }
         #hitflop .hf-sub { color: var(--hf-muted); font-size: 1.05rem; margin: 0 0 32px; max-width: 640px; }
       
         #hitflop .hf-game {
