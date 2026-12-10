@@ -28,7 +28,7 @@ final-version/
 - **Analytics is now "Conclusions"** in the nav on every page (the file is still `analytics.html`).
 - **Conclusions page rebuilt** around 3 findings, each with a live chart from the database, a plain-language takeaway, chart lead-ins that explain the colors, and a caveat.
 - **Hit or Flop game** added to the homepage. Each guess pops up one of the 3 questions and links to its finding.
-- **Homepage sidebar** now links to the game and the 3 findings.
+- **Shared navigation and Narrative** connect the trailer rankings to an enlarged trailer, its audience metrics, release-specific box-office figures, and the relevant Conclusions charts.
 
 ## Database password: read this
 This repo is public, so the PHP files in `ember-website/EmberSite08/` have the placeholder `YOUR_PASSWORD_HERE`.
