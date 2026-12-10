@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="navigation.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="tour.css">
+  <link rel="stylesheet" href="board.css">
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">
@@ -30,7 +31,6 @@
       <a class="ember-wordmark" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
       <div class="ember-links">
         <a href="index.html" aria-current="page">Explore</a>
-        <a href="narrative.html">Narrative</a>
         <a href="analytics.html">Conclusions</a>
         <a href="resources.html">Resources</a>
         <a href="about.html">About</a>
@@ -73,6 +73,7 @@
                 <button type="button" data-sort="likes" aria-pressed="false">Likes</button>
                 <button type="button" data-sort="comments" aria-pressed="false">Comments</button>
               </div>
+              <a class="board-link" href="#board">Full ranking, incl. views gained &amp; days trending ↓</a>
             </div>
           </div>
         </div>
@@ -218,6 +219,48 @@
       <script src="hitflop.js"></script>
       <!-- =================== END HIT OR FLOP SECTION =================== -->
 
+      <section class="board content-width" id="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <div>
+            <h2 id="board-title">Full ranking</h2>
+            <p class="board-sub" id="board-sub"></p>
+          </div>
+          <label class="board-filter">
+            <span class="visually-hidden">Filter the ranking by trailer or channel</span>
+            <input id="board-query" type="search" placeholder="Filter by trailer or channel">
+          </label>
+        </div>
+        <div class="board-sorts" role="group" aria-label="Rank the trailers by">
+          <span>Rank by</span>
+          <button type="button" data-board-sort="gain" aria-pressed="true">Views gained</button>
+          <button type="button" data-board-sort="days" aria-pressed="false">Days trending</button>
+          <button type="button" data-board-sort="views" aria-pressed="false">Views</button>
+          <button type="button" data-board-sort="likes" aria-pressed="false">Likes</button>
+          <button type="button" data-board-sort="comments" aria-pressed="false">Comments</button>
+          <button type="button" data-board-sort="eng" aria-pressed="false">Engagement</button>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="board-title">
+          <table class="board-table">
+            <thead>
+              <tr>
+                <th scope="col" class="num">#</th>
+                <th scope="col">Trailer</th>
+                <th scope="col">First trended</th>
+                <th scope="col" class="num"><button type="button" data-board-sort="gain">Views gained</button></th>
+                <th scope="col" class="num"><button type="button" data-board-sort="views">Views</button></th>
+                <th scope="col" class="num"><button type="button" data-board-sort="likes">Likes</button></th>
+                <th scope="col" class="num"><button type="button" data-board-sort="comments">Comments</button></th>
+                <th scope="col" class="num"><button type="button" data-board-sort="eng">Engagement</button></th>
+                <th scope="col" class="num"><button type="button" data-board-sort="days">Days</button></th>
+              </tr>
+            </thead>
+            <tbody id="board-body"></tbody>
+          </table>
+        </div>
+        <p class="board-status" id="board-status" role="status"></p>
+        <button type="button" class="board-more" id="board-more">Show 25 more</button>
+      </section>
+
       <section class="search-band" id="trailer-search" aria-labelledby="search-title">
         <h2 id="search-title"><label for="search-query">Find a trailer</label></h2>
         <form id="search-form" role="search">
@@ -238,6 +281,7 @@
   <script src="ranking-snapshot.js"></script>
   <script src="spiral.js"></script>
   <script src="tour.js"></script>
+  <script src="board.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script>
     if (location.protocol === 'file:') {
