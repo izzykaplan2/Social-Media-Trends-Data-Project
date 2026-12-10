@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queries | EMBER</title>
+  <style>
+    :root { --bg:#0e0e14; --panel:#16161f; --line:rgba(255,255,255,0.08); --text:#f2efe9; --muted:#a9a49b; --ember:#ff6a2b; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:"Helvetica Neue", Arial, sans-serif; line-height:1.55; }
+    a { color:var(--ember); }
+    .site-header { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 32px; background:rgba(14,14,20,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:800; letter-spacing:0.12em; color:var(--text); }
+    .logo img { height:28px; }
+    .site-nav { display:flex; gap:26px; }
+    .site-nav a { text-decoration:none; color:var(--muted); font-size:0.95rem; }
+    .site-nav a:hover { color:var(--text); }
+    main { max-width:1000px; margin:0 auto; padding:60px 24px; }
+    .kicker, .q-group { color:var(--ember); text-transform:uppercase; letter-spacing:0.18em; font-size:0.8rem; font-weight:700; margin:0 0 10px; }
+    h1 { font-size:clamp(2rem, 4.5vw, 3rem); line-height:1.1; margin:0 0 14px; }
+    .lead { color:var(--muted); font-size:1.1rem; max-width:760px; margin:0 0 12px; }
+    .lead strong { color:var(--text); }
+    .toc { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px 24px; margin:28px 0 48px; columns:2; column-gap:40px; }
+    .toc-group { color:var(--muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:0.1em; margin:0 0 4px; break-after:avoid; }
+    .toc ol { margin:0 0 14px; padding-left:1.6em; break-inside:avoid; }
+    .toc li { margin:2px 0; }
+    .toc a { text-decoration:none; color:var(--text); font-family:ui-monospace, Menlo, Consolas, monospace; font-size:0.92rem; }
+    .toc a:hover { color:var(--ember); }
+    .query { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:26px; margin:0 0 28px; scroll-margin-top:80px; }
+    .query h2 { font-size:1.35rem; margin:0 0 10px; }
+    .q-num { display:inline-block; background:var(--ember); color:#160a04; border-radius:999px; padding:2px 12px; font-size:0.85rem; margin-right:8px; vertical-align:3px; }
+    .q-purpose { margin:0 0 16px; max-width:820px; }
+    .q-meta { display:grid; gap:8px; margin:0 0 16px; }
+    .q-meta div { display:grid; grid-template-columns:90px 1fr; gap:12px; }
+    .q-meta dt { color:var(--muted); font-size:0.85rem; text-transform:uppercase; letter-spacing:0.06em; padding-top:2px; }
+    .q-meta dd { margin:0; }
+    code { font-family:ui-monospace, Menlo, Consolas, monospace; font-size:0.9em; }
+    .sql-wrap { position:relative; }
+    pre { background:#0a0a0f; border:1px solid var(--line); border-radius:10px; padding:16px; overflow-x:auto; font-size:0.85rem; color:#d8d3ca; margin:0; }
+    .copy { position:absolute; top:10px; right:10px; cursor:pointer; background:rgba(255,255,255,0.06); color:var(--text); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:0.8rem; }
+    .copy:hover { border-color:var(--ember); }
+    footer { text-align:center; color:var(--muted); font-size:0.85rem; padding:40px 24px; border-top:1px solid var(--line); }
+    @media (max-width:760px) { .site-header { padding:12px 16px; } .site-nav { gap:14px; } .site-nav a { font-size:0.85rem; } .toc { columns:1; } .q-meta div { grid-template-columns:1fr; gap:2px; } }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html"><img src="assets/flame.svg" alt=""> EMBER</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Explore</a>
+      <a href="analytics.html">Conclusions</a>
+      <a href="resources.html">Resources</a>
+      <a href="narrative.html">Narrative</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="kicker">Methods</p>
+    <h1>Our SQL queries</h1>
+    <p class="lead">Every query behind Ember, numbered in the order we used them. Database: <strong>mfcarlin_youtubetrending</strong>.</p>
+    <p class="lead">Query 1 links the YouTube trailers to the box office data. Queries 2&ndash;5 produce our three findings. Query 6 runs the Hit or Flop game, and Queries 7&ndash;10 feed the data pages.</p>
+
+    <nav class="toc" aria-label="Queries">
+      <p class="toc-group">Combining the data</p><ol start="1"><li><a href="#trailer_match">trailer_match</a></li></ol><p class="toc-group">Finding 1</p><ol start="2"><li><a href="#c1_hype_vs_box">c1_hype_vs_box</a></li><li><a href="#c1_trend_line">c1_trend_line</a></li></ol><p class="toc-group">Finding 2</p><ol start="4"><li><a href="#c2_engagement_predictors">c2_engagement_predictors</a></li></ol><p class="toc-group">Finding 3</p><ol start="5"><li><a href="#c3_hype_vs_hits">c3_hype_vs_hits</a></li></ol><p class="toc-group">Interactive</p><ol start="6"><li><a href="#game_trailers">game_trailers</a></li></ol><p class="toc-group">Data pages</p><ol start="7"><li><a href="#data_boxoffice">data_boxoffice</a></li><li><a href="#data_trailers">data_trailers</a></li><li><a href="#data_comments">data_comments</a></li><li><a href="#data_comments_sample">data_comments_sample</a></li></ol>
+    </nav>
+
+    <section class="query" id="trailer_match">
+      <p class="q-group">Combining the data</p>
+      <h2><span class="q-num">Query 1</span> trailer_match: linking trailers to movies</h2>
+      <p class="q-purpose">Builds the bridge table that connects each YouTube trending trailer to its movie in the box office data. Every finding below is built on this table.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>Youtube_trending_dataset2USvideos + box_office_2000_2024</code></dd></div>
+        <div><dt>Used on</dt><dd>Run once in phpMyAdmin; stored as a table</dd></div>
+        <div><dt>Result</dt><dd>69 movies with both trailer data and box office data.</dd></div>
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-trailer_match">Copy SQL</button>
+        <pre id="sql-trailer_match">CREATE TABLE trailer_match AS
+SELECT
+    t.video_id,
+    MAX(t.title) AS video_title,
+    MAX(t.channel_title) AS channel_title,
+    MAX(CAST(t.views AS UNSIGNED)) AS views,
+    MAX(CAST(t.likes AS UNSIGNED)) AS likes,
+    MAX(CAST(t.dislikes AS UNSIGNED)) AS dislikes,
+    MAX(CAST(t.comment_count AS UNSIGNED)) AS comment_count,
+    b.movie_id,
+    CHAR_LENGTH(b.title) AS title_len
+
+FROM Youtube_trending_dataset2USvideos t
+JOIN box_office_2000_2024 b
+  ON b.year BETWEEN 2017 AND 2019
+ AND CHAR_LENGTH(b.title) &gt;= 4
+ AND LOWER(t.title) LIKE CONCAT(&#x27;%&#x27;, LOWER(b.title), &#x27;%&#x27;)
+
+WHERE LOWER(t.title) LIKE &#x27;%trailer%&#x27;
+   OR LOWER(t.title) LIKE &#x27;%teaser%&#x27;
+
+GROUP BY t.video_id, b.movie_id, CHAR_LENGTH(b.title);
+
+-- If a trailer matched two movies (e.g. &quot;Incredibles&quot; and &quot;Incredibles 2&quot;),
+-- keep only the longer, more specific title.
+DELETE m1 FROM trailer_match m1
+JOIN trailer_match m2
+  ON m1.video_id = m2.video_id
+ AND m1.title_len &lt; m2.title_len;</pre>
+      </div>
+    </section>
+    <section class="query" id="c1_hype_vs_box">
+      <p class="q-group">Finding 1</p>
+      <h2><span class="q-num">Query 2</span> c1_hype_vs_box: trailer views vs. box office</h2>
+      <p class="q-purpose">Adds up each movie's trailer views and puts them next to its worldwide box office.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>trailer_match + box_office_2000_2024</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="analytics.html#claim1">Conclusions, Finding 1 scatter chart</a> (<code>EmberSite08/c1_hype_vs_box.php</code>)</dd></div>
+        <div><dt>Result</dt><dd>One row per movie: 69 movies.</dd></div>
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-c1_hype_vs_box">Copy SQL</button>
+        <pre id="sql-c1_hype_vs_box">SELECT
+    b.title AS film,
+    b.year,
+    b.primary_genre AS genre,
+    SUM(m.views) AS trailer_views,
+    b.worldwide_usd AS worldwide
+
+FROM trailer_match m
+JOIN box_office_2000_2024 b ON b.movie_id = m.movie_id
+
+WHERE b.worldwide_usd &gt; 0
+
+GROUP BY b.movie_id, b.title, b.year, b.primary_genre, b.worldwide_usd
+
+HAVING SUM(m.views) &gt; 0
+
+ORDER BY trailer_views DESC;</pre>
+      </div>
+    </section>
+    <section class="query" id="c1_trend_line">
+      <p class="q-group">Finding 1</p>
+      <h2><span class="q-num">Query 3</span> c1_trend_line: correlation (r) and trend line</h2>
+      <p class="q-purpose">Measures how closely trailer views track box office (r), and fits the trend line used to predict each movie's box office. Both use log values, so a few blockbusters don't dominate.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>trailer_match + box_office_2000_2024 (per-movie totals from Query 2)</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="analytics.html#claim1">Finding 1</a> (calculated in the chart page) and inside <a href="#c3_hype_vs_hits">Query 5</a></dd></div>
+        <div><dt>Result</dt><dd>r = 0.31: trailer views explain only about 10% of the difference in box office.</dd></div>
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-c1_trend_line">Copy SQL</button>
+        <pre id="sql-c1_trend_line">SELECT
+    movies,
+    slope,
+    avg_y - slope * avg_x AS intercept,
+    r
+
+FROM (
+    SELECT
+        COUNT(*) AS movies,
+        AVG(LN(trailer_views)) AS avg_x,
+        AVG(LN(worldwide)) AS avg_y,
+        (AVG(LN(trailer_views) * LN(worldwide)) - AVG(LN(trailer_views)) * AVG(LN(worldwide)))
+            / VAR_POP(LN(trailer_views)) AS slope,
+        (AVG(LN(trailer_views) * LN(worldwide)) - AVG(LN(trailer_views)) * AVG(LN(worldwide)))
+            / (STDDEV_POP(LN(trailer_views)) * STDDEV_POP(LN(worldwide))) AS r
+    FROM (
+        SELECT
+            SUM(m.views) AS trailer_views,
+            b.worldwide_usd AS worldwide
+        FROM trailer_match m
+        JOIN box_office_2000_2024 b ON b.movie_id = m.movie_id
+        WHERE b.worldwide_usd &gt; 0
+        GROUP BY b.movie_id, b.worldwide_usd
+        HAVING SUM(m.views) &gt; 0
+    ) per_movie
+) s;</pre>
+      </div>
+    </section>
+    <section class="query" id="c2_engagement_predictors">
+      <p class="q-group">Finding 2</p>
+      <h2><span class="q-num">Query 4</span> c2_engagement_predictors: which trailer number predicts best</h2>
+      <p class="q-purpose">Computes r between box office and five trailer metrics: total views, likes and comments, and likes and comments per view.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>trailer_match + box_office_2000_2024</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="analytics.html#claim2">Conclusions, Finding 2 bar chart</a> (<code>EmberSite08/c2_engagement_predictors.php</code>)</dd></div>
+        <div><dt>Result</dt><dd>Compares reach (totals) with passion (per-view rates); see the live chart for the values.</dd></div>
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-c2_engagement_predictors">Copy SQL</button>
+        <pre id="sql-c2_engagement_predictors">SELECT
+    COUNT(*) AS movies,
+    ROUND((AVG(LN(trailer_views) * LN(worldwide)) - AVG(LN(trailer_views)) * AVG(LN(worldwide))) / (STDDEV_POP(LN(trailer_views)) * STDDEV_POP(LN(worldwide))), 2) AS r_views,
+    ROUND((AVG(LN(GREATEST(trailer_likes, 1)) * LN(worldwide)) - AVG(LN(GREATEST(trailer_likes, 1))) * AVG(LN(worldwide))) / (STDDEV_POP(LN(GREATEST(trailer_likes, 1))) * STDDEV_POP(LN(worldwide))), 2) AS r_likes,
+    ROUND((AVG(LN(GREATEST(trailer_comments, 1)) * LN(worldwide)) - AVG(LN(GREATEST(trailer_comments, 1))) * AVG(LN(worldwide))) / (STDDEV_POP(LN(GREATEST(trailer_comments, 1))) * STDDEV_POP(LN(worldwide))), 2) AS r_comments,
+    ROUND((AVG((trailer_likes / trailer_views) * LN(worldwide)) - AVG((trailer_likes / trailer_views)) * AVG(LN(worldwide))) / (STDDEV_POP((trailer_likes / trailer_views)) * STDDEV_POP(LN(worldwide))), 2) AS r_likes_per_view,
+    ROUND((AVG((trailer_comments / trailer_views) * LN(worldwide)) - AVG((trailer_comments / trailer_views)) * AVG(LN(worldwide))) / (STDDEV_POP((trailer_comments / trailer_views)) * STDDEV_POP(LN(worldwide))), 2) AS r_comments_per_view
+
+FROM (
+    SELECT
+        b.title AS film,
+        b.year,
+        b.primary_genre AS genre,
+        SUM(m.views) AS trailer_views,
+        SUM(m.likes) AS trailer_likes,
+        SUM(m.comment_count) AS trailer_comments,
+        b.worldwide_usd AS worldwide
+    FROM trailer_match m
+    JOIN box_office_2000_2024 b ON b.movie_id = m.movie_id
+    WHERE b.worldwide_usd &gt; 0
+    GROUP BY b.movie_id, b.title, b.year, b.primary_genre, b.worldwide_usd
+    HAVING SUM(m.views) &gt; 0
+) h;</pre>
+      </div>
+    </section>
+    <section class="query" id="c3_hype_vs_hits">
+      <p class="q-group">Finding 3</p>
+      <h2><span class="q-num">Query 5</span> c3_hype_vs_hits: overhyped vs. sleeper hits</h2>
+      <p class="q-purpose">Uses the trend line from Query 3 to predict each movie's box office from its trailer views, compares actual to expected, and labels each movie a sleeper hit (2&times; or more), overhyped (half or less) or as expected.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>trailer_match + box_office_2000_2024</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="analytics.html#claim3">Conclusions, Finding 3 chart</a> (<code>EmberSite08/c3_hype_vs_hits.php</code>)</dd></div>
+        <div><dt>Result</dt><dd>Examples: Bohemian Rhapsody earned about 4&times; its expected total; Sanju earned a fraction of it.</dd></div>
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-c3_hype_vs_hits">Copy SQL</button>
+        <pre id="sql-c3_hype_vs_hits">SELECT
+    h.film,
+    h.year,
+    h.genre,
+    h.trailer_views,
+    h.worldwide,
+    ROUND(EXP(t.intercept + t.slope * LN(h.trailer_views))) AS expected,
+    ROUND(h.worldwide / EXP(t.intercept + t.slope * LN(h.trailer_views)), 2) AS vs_expected,
+    CASE
+        WHEN h.worldwide / EXP(t.intercept + t.slope * LN(h.trailer_views)) &gt;= 2 THEN &#x27;Sleeper hit&#x27;
+        WHEN h.worldwide / EXP(t.intercept + t.slope * LN(h.trailer_views)) &lt;= 0.5 THEN &#x27;Overhyped&#x27;
+        ELSE &#x27;As expected&#x27;
+    END AS verdict
+
+FROM (
+    SELECT
+        b.title AS film,
+        b.year,
+        b.primary_genre AS genre,
+        SUM(m.views) AS trailer_views,
+        SUM(m.likes) AS trailer_likes,
+        SUM(m.comment_count) AS trailer_comments,
+        b.worldwide_usd AS worldwide
+    FROM trailer_match m
+    JOIN box_office_2000_2024 b ON b.movie_id = m.movie_id
+    WHERE b.worldwide_usd &gt; 0
+    GROUP BY b.movie_id, b.title, b.year, b.primary_genre, b.worldwide_usd
+    HAVING SUM(m.views) &gt; 0
+) h
+
+CROSS JOIN (
+    SELECT
+        slope,
+        avg_y - slope * avg_x AS intercept
+    FROM (
+        SELECT
+            AVG(LN(trailer_views)) AS avg_x,
+            AVG(LN(worldwide)) AS avg_y,
+            (AVG(LN(trailer_views) * LN(worldwide)) - AVG(LN(trailer_views)) * AVG(LN(worldwide)))
+                / VAR_POP(LN(trailer_views)) AS slope
+        FROM (
+    SELECT
+        b.title AS film,
+        b.year,
+        b.primary_genre AS genre,
+        SUM(m.views) AS trailer_views,
+        SUM(m.likes) AS trailer_likes,
+        SUM(m.comment_count) AS trailer_comments,
+        b.worldwide_usd AS worldwide
+    FROM trailer_match m
+    JOIN box_office_2000_2024 b ON b.movie_id = m.movie_id
+    WHERE b.worldwide_usd &gt; 0
+    GROUP BY b.movie_id, b.title, b.year, b.primary_genre, b.worldwide_usd
+    HAVING SUM(m.views) &gt; 0
+        ) mv
+    ) s
+) t
+
+ORDER BY vs_expected DESC;</pre>
+      </div>
+    </section>
+    <section class="query" id="game_trailers">
+      <p class="q-group">Interactive</p>
+      <h2><span class="q-num">Query 6</span> game_trailers: Hit or Flop game</h2>
+      <p class="q-purpose">Picks each movie's most-viewed trailer (with its YouTube ID, views, likes and comments) and its box office, for the homepage game.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>trailer_match + box_office_2000_2024</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="index.html#hitflop">Homepage, Hit or Flop game</a> (<code>EmberSite08/game_trailers.php</code>)</dd></div>
+        <div><dt>Result</dt><dd>One trailer per movie.</dd></div>
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-game_trailers">Copy SQL</button>
+        <pre id="sql-game_trailers">SELECT
+    b.title AS film,
+    b.year,
+    b.primary_genre AS genre,
+    m.video_id,
+    m.views,
+    m.likes,
+    m.comment_count AS comments,
+    b.worldwide_usd AS worldwide
+
+FROM trailer_match m
+JOIN box_office_2000_2024 b ON b.movie_id = m.movie_id
+JOIN (
+    SELECT movie_id, MAX(views) AS top_views
+    FROM trailer_match
+    GROUP BY movie_id
+) t ON t.movie_id = m.movie_id AND t.top_views = m.views
+
+WHERE b.worldwide_usd &gt; 0
+
+ORDER BY b.title;</pre>
+      </div>
+    </section>
+    <section class="query" id="data_boxoffice">
+      <p class="q-group">Data pages</p>
+      <h2><span class="q-num">Query 7</span> data_boxoffice: top 100 movies by box office</h2>
+      <p class="q-purpose">Lists the 100 highest-grossing movies with worldwide, domestic and foreign box office.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>box_office_2000_2024</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="data-boxoffice.html">Box office data page</a></dd></div>
+        
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-data_boxoffice">Copy SQL</button>
+        <pre id="sql-data_boxoffice">SELECT
+    title,
+    year,
+    primary_genre AS genre,
+    worldwide_usd AS worldwide,
+    domestic_usd AS domestic,
+    foreign_usd AS foreign_gross
+
+FROM box_office_2000_2024
+
+WHERE worldwide_usd &gt; 0
+
+ORDER BY worldwide_usd DESC
+
+LIMIT 100;</pre>
+      </div>
+    </section>
+    <section class="query" id="data_trailers">
+      <p class="q-group">Data pages</p>
+      <h2><span class="q-num">Query 8</span> data_trailers: top 100 trending trailers</h2>
+      <p class="q-purpose">Lists the 100 most-viewed trailers on YouTube's trending list, one row per video with its highest numbers.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>Youtube_trending_dataset2USvideos</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="data-trailers.html">Trending trailers data page</a></dd></div>
+        
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-data_trailers">Copy SQL</button>
+        <pre id="sql-data_trailers">SELECT
+    video_id,
+    MAX(title) AS trailer_title,
+    MAX(channel_title) AS channel,
+    MAX(CAST(views AS UNSIGNED)) AS views,
+    MAX(CAST(likes AS UNSIGNED)) AS likes,
+    MAX(CAST(comment_count AS UNSIGNED)) AS comments
+
+FROM Youtube_trending_dataset2USvideos
+
+WHERE LOWER(title) LIKE &#x27;%trailer%&#x27;
+   OR LOWER(title) LIKE &#x27;%teaser%&#x27;
+
+GROUP BY video_id
+
+ORDER BY views DESC
+
+LIMIT 100;</pre>
+      </div>
+    </section>
+    <section class="query" id="data_comments">
+      <p class="q-group">Data pages</p>
+      <h2><span class="q-num">Query 9</span> data_comments: sentiment by trailer</h2>
+      <p class="q-purpose">Shows what share of each trailer's comments are positive, neutral and negative.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>trailer_comments</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="data-comments.html">Trailer comments data page</a></dd></div>
+        <div><dt>Result</dt><dd>Avengers: Endgame, the top earner of the four movies, had the lowest positive share (31.8%).</dd></div>
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-data_comments">Copy SQL</button>
+        <pre id="sql-data_comments">SELECT
+    title,
+    media_type,
+    COUNT(*) AS comments,
+    ROUND(100 * AVG(sentiment = 1), 1) AS pct_positive,
+    ROUND(100 * AVG(sentiment = 0), 1) AS pct_neutral,
+    ROUND(100 * AVG(sentiment = -1), 1) AS pct_negative
+
+FROM trailer_comments
+
+GROUP BY title, media_type
+
+ORDER BY comments DESC;</pre>
+      </div>
+    </section>
+    <section class="query" id="data_comments_sample">
+      <p class="q-group">Data pages</p>
+      <h2><span class="q-num">Query 10</span> data_comments_sample: 50 random comments</h2>
+      <p class="q-purpose">Pulls 50 random comments with their sentiment label, skipping very short or long comments, non-English characters and profanity.</p>
+      <dl class="q-meta">
+        <div><dt>Tables</dt><dd><code>trailer_comments</code></dd></div>
+        <div><dt>Used on</dt><dd><a href="data-comments.html">Trailer comments data page</a></dd></div>
+        
+      </dl>
+      <div class="sql-wrap">
+        <button class="copy" type="button" data-target="sql-data_comments_sample">Copy SQL</button>
+        <pre id="sql-data_comments_sample">SELECT
+    title,
+    comment,
+    CASE sentiment
+        WHEN 1 THEN &#x27;Positive&#x27;
+        WHEN 0 THEN &#x27;Neutral&#x27;
+        ELSE &#x27;Negative&#x27;
+    END AS sentiment
+
+FROM trailer_comments
+
+WHERE CHAR_LENGTH(comment) BETWEEN 30 AND 200
+  AND comment REGEXP &#x27;^[ -~]+$&#x27;
+  AND LOWER(comment) NOT REGEXP &#x27;fuck|shit|bitch|dick|pussy|cunt|nigg|fag|whore|slut|bastard|asshole|damn&#x27;
+
+ORDER BY RAND()
+
+LIMIT 50;</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>Ember &middot; ACAD 274 Designing Interactive Data Systems &middot; USC Iovine and Young Academy</footer>
+
+  <script>
+    document.querySelectorAll(".copy").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var text = document.getElementById(btn.dataset.target).textContent;
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = "Copied!";
+          setTimeout(function () { btn.textContent = "Copy SQL"; }, 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resources | EMBER</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .resource-section { margin-top: 48px; }
+    .resource-section > h2 { margin-bottom: 8px; }
+    .resource-section > p { max-width: 760px; }
+    .panel .panel-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+    .steps { max-width: 760px; padding-left: 1.2em; }
+    .steps li { margin-bottom: 10px; }
+  </style>
 </head>
 <body class="interior">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -26,30 +34,92 @@
     <main id="main" class="page content-width">
       <p class="eyebrow">Research and methods</p>
       <h1>Resources</h1>
-      <p class="intro">References for collecting and interpreting trailer engagement.</p>
+      <p class="intro">Where Ember's data comes from, how we combined it, and what we left out.</p>
 
-<div class="resource-grid">
-  <article class="panel">
-    <h2>YouTube Comments Dataset</h2>
-    <p>Our primary data source is a publicly available YouTube dataset hosted on Kaggle. EMBER uses this data to explore movie trailer performance, audience engagement, and trends across YouTube channels.</p>
-    <a href="https://www.kaggle.com/datasets/atifaliak/youtube-comments-dataset">Explore the original dataset ↗</a>
-  </article>
+      <!-- ============ DATASETS USED ON THE SITE ============ -->
+      <section class="resource-section" aria-labelledby="used-title">
+        <h2 id="used-title">The data behind Ember</h2>
+        <p>Every chart on Ember comes from these three public datasets. We loaded them into our class database, and the site queries them live.</p>
 
-  <article class="panel">
-    <h2>YouTube Data API</h2>
-    <p>Google’s video resource documentation describes metadata and statistics such as publication date, duration, views, likes, and comments, helping us define the fields used in trailer comparisons.</p>
-    <a href="https://developers.google.com/youtube/data/reference/rest/v3/videos">Read the video resource documentation ↗</a>
-  </article>
+        <div class="resource-grid">
+          <article class="panel">
+            <h2>Trending YouTube Video Statistics</h2>
+            <p>Daily records of YouTube's trending videos. We used the U.S. file (late 2017 to mid-2018) and kept only movie trailers and teasers, with their views, likes and comments.</p>
+            <div class="panel-links">
+              <a href="https://www.kaggle.com/datasets/datasnaek/youtube-new">Original dataset on Kaggle ↗</a>
+              <a href="data-trailers.html">See the data on Ember →</a>
+            </div>
+          </article>
 
+          <article class="panel">
+            <h2>Movies Box Office Dataset (2000–2024)</h2>
+            <p>Worldwide, domestic and foreign box office for the top movies of each year, 2000 to 2024, originally from Box Office Mojo. Every box office number on Ember comes from here.</p>
+            <div class="panel-links">
+              <a href="https://www.kaggle.com/datasets/aditya126/movies-box-office-dataset-2000-2024">Original dataset on Kaggle ↗</a>
+              <a href="data-boxoffice.html">See the data on Ember →</a>
+            </div>
+          </article>
 
+          <article class="panel">
+            <h2>YouTube Movie Trailer Comments</h2>
+            <p>About 64,000 YouTube comments on popular movie and TV trailers, each labeled positive, neutral or negative by the dataset's authors.</p>
+            <div class="panel-links">
+              <a href="https://www.kaggle.com/datasets/nitaisatapathy/youtube-movie-trailer-comments">Original dataset on Kaggle ↗</a>
+              <a href="data-comments.html">See the data on Ember →</a>
+            </div>
+          </article>
+        </div>
+      </section>
 
-  <article class="panel">
-    <h2>Movies Box Office Dataset (2000–2024)</h2>
-    <p>This Kaggle dataset is a candidate source for comparing movie box-office performance with trailer activity. We’ll verify the gross metric and match films by title and release year before using it in a chart.</p>
-    <a href="https://www.kaggle.com/datasets/aditya126/movies-box-office-dataset-2000-2024">View the box-office dataset on Kaggle ↗</a>
-  </article>
-</div>
-      
+      <!-- ============ HOW WE COMBINED IT ============ -->
+      <section class="resource-section" aria-labelledby="method-title">
+        <h2 id="method-title">How we combined the data</h2>
+        <ol class="steps">
+          <li><strong>Cleaned each dataset.</strong> Renamed columns to plain names (for example <code>$Worldwide</code> became <code>worldwide_usd</code>), turned ratings like "6.1/10" into numbers, and labeled each movie's main genre.</li>
+          <li><strong>Gave every title a matching key.</strong> Titles were lowercased with spaces and punctuation removed, so "Avengers: Endgame" and "Avengers Endgame" match.</li>
+          <li><strong>Linked trailers to movies.</strong> We built a <code>trailer_match</code> table that connects each trending trailer to its movie in the box office data, keeping each trailer's highest views, likes and comments. This is what lets Ember compare trailer hype with box office results.</li>
+          <li><strong>Queried it live.</strong> Each chart calls a PHP page that runs SQL on the database and returns the results. Each data page shows its SQL.</li>
+        </ol>
+      </section>
+
+      <!-- ============ CONSIDERED BUT NOT USED ============ -->
+      <section class="resource-section" aria-labelledby="unused-title">
+        <h2 id="unused-title">Datasets we looked at but didn't use</h2>
+        <p>We tested these sources too, and decided they weren't reliable or relevant enough for our conclusions.</p>
+
+        <div class="resource-grid">
+          <article class="panel">
+            <h2>Movies &amp; Entertainment Dataset (2024–2026)</h2>
+            <p>Imported, but left out of our conclusions. Its box office figures look estimated: most movies fall in the same narrow range, budgets are almost exactly one third of box office, and some films show earnings before their release date.</p>
+            <a href="https://www.kaggle.com/datasets/rewantbhriguvanshi/recent-movies-and-entertainment-dataset-20242026">View on Kaggle ↗</a>
+          </article>
+
+          <article class="panel">
+            <h2>Top 250 Movie &amp; TV Trailers on YouTube Daily</h2>
+            <p>Imported, but not used in our charts. Our download was a single day's snapshot, and most of its trailers are for films that hadn't been released yet, so they have no box office to compare.</p>
+            <a href="https://www.kaggle.com/datasets/davidmorgan223/w2tch-youtube-trailers-top250">View on Kaggle ↗</a>
+          </article>
+
+          <article class="panel">
+            <h2>YouTube Comments Dataset</h2>
+            <p>Not imported. Its comments aren't tied to a video title, and almost none are about movie trailers, so they can't be matched to a film.</p>
+            <a href="https://www.kaggle.com/datasets/atifaliak/youtube-comments-dataset">View on Kaggle ↗</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ REFERENCE ============ -->
+      <section class="resource-section" aria-labelledby="ref-title">
+        <h2 id="ref-title">Reference</h2>
+        <div class="resource-grid">
+          <article class="panel">
+            <h2>YouTube Data API</h2>
+            <p>Google's video resource documentation describes the statistics YouTube records for each video, such as views, likes and comments. We used it to define the trailer fields in our comparisons.</p>
+            <a href="https://developers.google.com/youtube/data/reference/rest/v3/videos">Read the video resource documentation ↗</a>
+          </article>
+        </div>
+      </section>
+
     </main>
     <footer class="content-width">Ember · ACAD 274 Designing Interactive Data Systems · USC Iovine and Young Academy</footer>
   </div>

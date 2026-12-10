@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Box office, 2000&ndash;2024 | EMBER Data</title>
+
+  <script src="https://code.jquery.com/jquery.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root { --bg:#0e0e14; --panel:#16161f; --line:rgba(255,255,255,0.08); --text:#f2efe9; --muted:#a9a49b; --ember:#ff6a2b; --gold:#c4861a; --blue:#2f9be0; --gray:#6b6b78; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:"Helvetica Neue", Arial, sans-serif; line-height:1.55; }
+    a { color: inherit; }
+    .site-header { position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 32px; background:rgba(14,14,20,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+    .logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:800; letter-spacing:0.12em; }
+    .logo img { height:28px; }
+    .site-nav { display:flex; gap:26px; }
+    .site-nav a { text-decoration:none; color:var(--muted); font-size:0.95rem; }
+    .site-nav a:hover { color:var(--text); }
+    main { max-width:1100px; margin:0 auto; padding:60px 24px; }
+    .kicker { color:var(--ember); text-transform:uppercase; letter-spacing:0.18em; font-size:0.8rem; font-weight:700; margin:0 0 10px; }
+    h1 { font-size:clamp(2rem, 4.5vw, 3rem); line-height:1.1; margin:0 0 14px; }
+    h2 { font-size:1.4rem; margin:0 0 12px; }
+    .lead { color:var(--muted); font-size:1.1rem; max-width:760px; margin:0 0 28px; }
+    .data-tabs { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 32px; }
+    .data-tabs a { text-decoration:none; font-size:0.9rem; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:6px 14px; }
+    .data-tabs a:hover, .data-tabs a[aria-current="page"] { color:var(--text); border-color:var(--ember); }
+    .source { background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--ember); border-radius:12px; padding:16px 20px; margin:0 0 32px; }
+    .source p { margin:0 0 6px; }
+    .source p:last-child { margin:0; color:var(--muted); font-size:0.92rem; }
+    .source a { color:var(--ember); }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; margin:0 0 32px; }
+    .chart-box { position:relative; width:100%; }
+    .status { color:var(--muted); font-size:0.9rem; margin:10px 0 0; }
+    .status.error { color:#ff8a80; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.92rem; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    tbody tr:hover { background:rgba(255,255,255,0.03); }
+    .show-all { margin-top:14px; cursor:pointer; background:transparent; color:var(--text); border:1px solid var(--ember); border-radius:999px; padding:9px 18px; font-weight:700; }
+    details { margin-top:4px; }
+    summary { cursor:pointer; color:var(--ember); font-weight:700; }
+    pre { background:#0a0a0f; border:1px solid var(--line); border-radius:10px; padding:14px; overflow-x:auto; font-size:0.85rem; color:#d8d3ca; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.8rem; font-weight:700; }
+    .pill.Positive { background:rgba(196,134,26,0.2); color:#e2a63a; }
+    .pill.Neutral { background:rgba(255,255,255,0.08); color:var(--muted); }
+    .pill.Negative { background:rgba(47,155,224,0.2); color:#6bbcf0; }
+    footer { text-align:center; color:var(--muted); font-size:0.85rem; padding:40px 24px; border-top:1px solid var(--line); }
+    @media (max-width:760px) { .site-header { padding:12px 16px; } .site-nav { gap:14px; } .site-nav a { font-size:0.85rem; } }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html"><img src="assets/flame.svg" alt=""> EMBER</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Explore</a>
+      <a href="analytics.html">Conclusions</a>
+      <a href="resources.html">Resources</a>
+      <a href="narrative.html">Narrative</a>
+      <a href="about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="kicker">The data</p>
+    <h1>Box office, 2000&ndash;2024</h1>
+    <p class="lead">Worldwide, domestic and foreign box office for the top movies of each year from 2000 to 2024. This is where every box office number on Ember comes from.</p>
+
+    <nav class="data-tabs" aria-label="Datasets"><a href="data-boxoffice.html" aria-current="page">Box office 2000&ndash;2024</a><a href="data-trailers.html">YouTube trending trailers</a><a href="data-comments.html">Trailer comments</a></nav>
+
+    <div class="source">
+      <p><strong>Source:</strong> <a href="https://www.kaggle.com/datasets/aditya126/movies-box-office-dataset-2000-2024" target="_blank" rel="noopener">Movies Box Office Dataset (2000&ndash;2024)</a> (Kaggle)</p>
+      <p>Originally from Box Office Mojo. We cleaned the column names and stored it in our database as <code>box_office_2000_2024</code>.</p>
+    </div>
+
+    <section class="card">
+      <h2>The 15 highest-grossing movies, 2000&ndash;2024</h2>
+      <p class="status" style="margin:0 0 14px;">Each bar splits worldwide box office into U.S. (domestic) and the rest of the world (foreign).</p>
+      <div class="chart-box" style="height: 560px;"><canvas id="boChart" role="img" aria-label="Stacked bar chart of the 15 highest-grossing movies split into domestic and foreign box office"></canvas></div>
+      <p class="status" id="boStatus" role="status">Loading data...</p>
+    </section>
+
+    <section class="card">
+      <h2>The data: top 100 movies by worldwide gross</h2>
+      <div class="table-wrap"><table id="boTable"></table></div>
+      <button class="show-all" id="boMore" type="button"></button>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>View the SQL</summary>
+        <p class="status">From <code>EmberSite08/data_boxoffice.php</code></p>
+        <pre>SELECT
+    title,
+    year,
+    primary_genre AS genre,
+    worldwide_usd AS worldwide,
+    domestic_usd AS domestic,
+    foreign_usd AS foreign_gross
+
+FROM box_office_2000_2024
+
+WHERE worldwide_usd &gt; 0
+
+ORDER BY worldwide_usd DESC
+
+LIMIT 100;</pre>
+      </details>
+    </section>
+
+  </main>
+
+  <footer>Ember &middot; ACAD 274 Designing Interactive Data Systems &middot; USC Iovine and Young Academy</footer>
+
+  <script>
+    // shared chart look + helpers
+    Chart.defaults.color = "#a9a49b";
+    Chart.defaults.borderColor = "rgba(255,255,255,0.08)";
+    Chart.defaults.font.family = '"Helvetica Neue", Arial, sans-serif';
+    Chart.defaults.plugins.tooltip.backgroundColor = "rgba(10,10,14,0.95)";
+    Chart.defaults.plugins.tooltip.padding = 10;
+
+    const API = "EmberSite08/";
+    const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+    const moneyFull = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    const count = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+    const countFull = new Intl.NumberFormat("en-US");
+
+    // builds a table: shows the first `start` rows, with a button to show all
+    function buildTable(tableId, buttonId, rows, columns, start) {
+      const $table = $("#" + tableId);
+      const $head = $("<tr>");
+      columns.forEach(function (c) { $head.append($("<th>").addClass(c.num ? "num" : "").text(c.label)); });
+      $table.append($("<thead>").append($head));
+      const $body = $("<tbody>");
+      rows.forEach(function (row, i) {
+        const $tr = $("<tr>");
+        if (i >= start) $tr.addClass("extra").hide();
+        columns.forEach(function (c) {
+          const $td = $("<td>").addClass(c.num ? "num" : "");
+          const value = c.value(row, i);
+          if (value instanceof jQuery) $td.append(value); else $td.text(value);
+          $tr.append($td);
+        });
+        $body.append($tr);
+      });
+      $table.append($body);
+      const $btn = $("#" + buttonId);
+      if (rows.length <= start) { $btn.hide(); return; }
+      $btn.text("Show all " + rows.length + " rows").on("click", function () {
+        const open = $btn.data("open");
+        $table.find("tr.extra").toggle(!open);
+        $btn.data("open", !open).text(open ? "Show all " + rows.length + " rows" : "Show fewer rows");
+      });
+    }
+
+    function fail(statusId, file) {
+      return function (xhr, s, error) {
+        console.error(file + " failed:", s, error, xhr.responseText);
+        $("#" + statusId).addClass("error").text(s === "parsererror"
+          ? file + " did not return valid JSON. Check its output for PHP or SQL errors."
+          : "Could not load data from " + file + ".");
+      };
+    }
+
+    $(document).ready(function () {
+      $.ajax({ url: API + "data_boxoffice.php", dataType: "json", cache: false })
+      .done(function (rows) {
+        const movies = (rows || []).map(function (r) {
+          return { title: r.title, year: r.year, genre: r.genre,
+                   worldwide: Number(r.worldwide), domestic: Number(r.domestic), foreign: Number(r.foreign_gross) };
+        });
+        if (movies.length === 0) { $("#boStatus").addClass("error").text("No rows were returned."); return; }
+
+        const top = movies.slice(0, 15);
+        new Chart(document.getElementById("boChart"), {
+          type: "bar",
+          data: {
+            labels: top.map(function (m) { return m.title + " (" + m.year + ")"; }),
+            datasets: [
+              { label: "Domestic (U.S. & Canada)", data: top.map(function (m) { return m.domestic; }), backgroundColor: "#c4861a", borderRadius: 3 },
+              { label: "Foreign", data: top.map(function (m) { return m.foreign; }), backgroundColor: "#2f9be0", borderRadius: 3 }
+            ]
+          },
+          options: {
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, title: { display: true, text: "Worldwide box office" }, ticks: { callback: function (v) { return money.format(v); } } },
+              y: { stacked: true, grid: { display: false }, ticks: { color: "#f2efe9" } }
+            },
+            plugins: {
+              legend: { position: "top" },
+              tooltip: { callbacks: {
+                label: function (c) { return c.dataset.label + ": " + moneyFull.format(c.raw); },
+                footer: function (items) { return "Worldwide: " + moneyFull.format(top[items[0].dataIndex].worldwide); }
+              } }
+            }
+          }
+        });
+        $("#boStatus").text("Showing the top 15 of " + movies.length + " rows returned.");
+
+        buildTable("boTable", "boMore", movies, [
+          { label: "Rank", num: true, value: function (m, i) { return i + 1; } },
+          { label: "Movie", value: function (m) { return m.title; } },
+          { label: "Year", value: function (m) { return m.year; } },
+          { label: "Genre", value: function (m) { return m.genre || ""; } },
+          { label: "Worldwide", num: true, value: function (m) { return moneyFull.format(m.worldwide); } },
+          { label: "Domestic", num: true, value: function (m) { return moneyFull.format(m.domestic); } },
+          { label: "Foreign", num: true, value: function (m) { return moneyFull.format(m.foreign); } }
+        ], 20);
+      })
+      .fail(fail("boStatus", "data_boxoffice.php"));
+    });
+  </script>
+</body>
+</html>
