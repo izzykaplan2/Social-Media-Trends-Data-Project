@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75,400;75,700&family=Monda:wght@400;700&family=Science+Gothic:wght@400;600&display=swap');
+
+:root {
+  --display: 'Hubot Sans', 'Arial Narrow', Arial, sans-serif;
+  --body-font: 'Monda', Arial, sans-serif;
+  --measure: 70rem;
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --column: min(var(--measure), calc(100% - 2 * var(--gutter)));
+  --section-gap: clamp(2.5rem, 6vw, 5rem);
+  --page-title: clamp(2.5rem, 5.6vw, 4.5rem);
+  --section-title: clamp(1.65rem, 3vw, 2.4rem);
+  --text: #fff0e6;
+  --muted: #d2c2b8;
+  --panel: #211b19;
+  --line: #504039;
+  --ember: #ff8b52;
+  --backdrop: radial-gradient(ellipse 68% 26rem at 85% 0%, #321d14, transparent),
+              radial-gradient(ellipse 90% 25rem at 35% 100%, #201426, transparent), #0d0b0c;
+}
+
+body {
+  font: 1.0625rem/1.55 var(--body-font);
+  background: var(--backdrop);
+  color: var(--text);
+}
+.site, .site.site-wide { max-width: none; background: transparent; }
+.ember-header nav, .content-width, .narrative.content-width, .conclusions main,
+.conclusions footer { width: var(--column); max-width: var(--measure); margin-inline: auto; padding-inline: 0; }
+header.ember-header, .ember-header .ember-wordmark { font-family: var(--body-font); }
+.ember-header .ember-wordmark { color: var(--ember); }
+
+h1, h2, h3 { font-family: var(--display); font-stretch: 75%; }
+.hero h1, .page h1 {
+  font-size: var(--page-title);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+  margin-block: .65rem 1rem;
+}
+.page h2, .about > h2.assumptions-title, .home-story h2, .spiral-head h2,
+.search-band h2, .claim h2, .wrap h2 { font-size: var(--section-title); line-height: 1.16; }
+.page, .conclusions .hero { padding-top: var(--section-gap); }
+.page .about { padding-top: 0; }
+.about > h2, .about > h2.assumptions-title { margin-top: var(--section-gap); }
+.conclusions .hero { width: var(--column); margin-inline: auto; padding-inline: 0; text-align: left; }
+.conclusions .hero :is(h1,p) { margin-inline: 0; }
+.conclusions .hero .glow, .interior .site > .glow { display: none; }
+.conclusions .jump { background: #161113; }
+.eyebrow, .hero .eyebrow, .conclusions .hero .kicker, #hitflop p.hf-kicker {
+  font: 700 .82rem/1.4 var(--body-font);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ember);
+  margin: 0;
+}
+.intro, .purpose-copy, .hero-description, .story-intro > p:not(.eyebrow),
+.conclusions .hero > p:not(.kicker), .panel p, .home-story p {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  max-width: 65ch;
+}
+.page .panel, .story-film, .assumptions li {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.assumptions span { color: var(--ember); }
+.site > footer, .conclusions footer {
+  border-top: 1px solid var(--line);
+  padding-block: 1.6rem;
+  color: var(--muted);
+  text-align: left;
+  font-size: .82rem;
+}
