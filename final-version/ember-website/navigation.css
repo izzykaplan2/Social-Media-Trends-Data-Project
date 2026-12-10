@@ -1,0 +1,14 @@
+:root { --ember-nav-height: 64px; }
+header.ember-header { position: sticky; top: 0; z-index: 55; background: #0c0b0a; border-bottom: 1px solid #47382f; font: 15px/1.3 Arial,sans-serif; }
+.ember-header nav { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 20px; max-width: 1440px; height: calc(var(--ember-nav-height) - 1px); padding: 0 clamp(16px,4vw,58px); margin: auto; }
+.ember-header .ember-wordmark { display: inline-flex; align-items: center; gap: 8px; font: bold 24px/1 Arial,sans-serif; letter-spacing: -.04em; color: #ff884e; text-decoration: none; }
+.ember-wordmark img { width: 26px; height: 32px; }
+.ember-links { display: flex; align-items: center; gap: clamp(12px,2vw,32px); }
+.ember-links a { padding: 9px 0; color: #eee3d9; text-decoration: none; border-bottom: 2px solid transparent; }
+.ember-links a:hover, .ember-links a[aria-current] { border-color: #ff854c; color: white; }
+.ember-header a:focus-visible { outline: 2px solid #ff854c; outline-offset: 3px; }
+@media(max-width:600px) {
+ :root { --ember-nav-height: 92px; }
+ .ember-header nav { flex-direction: column; justify-content: center; align-items: start; gap: 2px; }
+ .ember-links { width: 100%; gap: 5px; justify-content: space-between; font-size: 13px; }
+}

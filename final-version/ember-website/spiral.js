@@ -232,7 +232,10 @@
         img.alt = '';
         el.querySelector('.rank-thumb').append(img);
       }
-      el.querySelector('h3').textContent = t.title;   // database text stays plain text
+      const storyLink = document.createElement('a');
+      storyLink.href = 'narrative.html?trailer=' + encodeURIComponent(t.video_id);
+      storyLink.textContent = t.title;
+      el.querySelector('h3').append(storyLink);
       const s = el.querySelectorAll('.rank-stats strong');
       s[0].textContent = key === 'eng' ? (t.eng * 100).toFixed(1) + '%' : fmt(t[key]);
       s[0].parentElement.lastChild.textContent = ' ' + metric;
@@ -244,10 +247,10 @@
       stage.append(el);
       return el;
     });
-    document.querySelectorAll('.sort-chips button, .side [data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === key)));
+    document.querySelectorAll('.sort-chips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === key)));
     onScroll();
   }
-  document.querySelectorAll('.sort-chips button, .side [data-sort]').forEach(b => b.addEventListener('click', () => sortBy(b.dataset.sort)));
+  document.querySelectorAll('.sort-chips button').forEach(b => b.addEventListener('click', () => sortBy(b.dataset.sort)));
 
   // Grid search hands off to the dataset search further down the page.
   // Search: looks up trailer titles in the dataset. If the database can't be reached, the error shows
@@ -318,9 +321,7 @@
     const headerH = document.querySelector('.site-header')?.offsetHeight || 0;   // sticky nav sits over the stage
     document.documentElement.style.setProperty('--header-h', headerH + 'px');
     const tt = reduceMotion.matches ? 1 : ease(clamp((p - 0.6) / 0.4));
-    // Sidebar opens by itself once the grid forms (like landing on YouTube's home page).
-    const dock = window.emberSide ? window.emberSide.update(tt, W) : 0;
-    const GW = W - dock;                         // width left for the grid
+    const GW = W;                         // width left for the grid
     const gap = narrow ? 8 : (GW > 1100 ? 56 : 40);
     const rowGap = narrow ? gap : 56;
     // Bua's Figma (1440): heading, search, chips, then the cards start 360px down with room for the note.
@@ -340,7 +341,7 @@
     const R = Math.min(W * (narrow ? 0.28 : 0.36), 560);   // keeps the cards on screen at the sides
     const bigW = Math.min(W * 0.36, 520, W - 64), bigH = bigW * 0.5625 + infoH;
     const spin = ease(clamp(p / 0.6));
-    const cx = (W + dock * tt) / 2, cy = H / 2;
+    const cx = W / 2, cy = H / 2;
     const gridTop = narrow ? headRoom + (H - headRoom - footRoom - (nrows * cardH + (nrows - 1) * gap)) / 2 : headRoom;
 
     intro.style.opacity = 1 - tt;
@@ -417,53 +418,4 @@
     build(window.emberRankingSnapshot);
   }
   loadRanking();
-})();
-
-// ---------- Sidebar: docks beside the grid on wide screens, opens as a drawer from the menu button ----------
-(function () {
-  const side = document.getElementById('side'), btn = document.getElementById('menu-btn'), scrim = document.getElementById('side-scrim');
-  const spiral = document.getElementById('spiral');
-  if (!side || !btn) return;
-  const SIDE_W = 240;
-  let drawer = false, userClosed = false, docked = false;
-  function render() {
-    const shown = drawer || (docked && !userClosed);
-    document.body.classList.toggle('side-docked', docked && !userClosed && !drawer);
-    side.classList.toggle('is-open', shown);
-    scrim.hidden = !(drawer && !docked);
-    btn.setAttribute('aria-expanded', String(shown));
-    btn.setAttribute('aria-label', shown ? 'Close the sidebar' : 'Open the sidebar');
-    side.inert = !shown;
-  }
-  window.emberSide = {
-    update(tt, W) {
-      const r = spiral.getBoundingClientRect();
-      const inGrid = tt > 0.5 && r.bottom > window.innerHeight * 0.6;
-      const wide = window.innerWidth >= 900;
-      if (docked !== (inGrid && wide)) { docked = inGrid && wide; if (!docked) userClosed = false; render(); }
-      const d = docked && !userClosed ? SIDE_W : 0;
-      document.documentElement.style.setProperty('--dock', d + 'px');
-      return d;
-    }
-  };
-  btn.addEventListener('click', () => {
-    const shown = side.classList.contains('is-open');
-    if (shown) { drawer = false; if (docked) userClosed = true; }
-    else { if (docked) userClosed = false; else drawer = true; }
-    render(); window.dispatchEvent(new Event('scroll'));
-  });
-  const close = () => { if (drawer) { drawer = false; render(); } };
-  scrim.addEventListener('click', close);
-  side.addEventListener('click', e => {
-    const link = e.target.closest('a');
-    if (!link) return;
-    close();
-    if (link.hash === '#trailer-search') {
-      e.preventDefault();
-      document.getElementById('trailer-search').scrollIntoView({ block: 'start' });
-      document.getElementById('search-query').focus({ preventScroll: true });
-    }
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer) { close(); btn.focus(); } });
-  render();
 })();

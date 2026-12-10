@@ -6,6 +6,7 @@
   <meta name="description" content="EMBER explores audience engagement with movie trailers on YouTube.">
   <title>EMBER — Movie trailer analytics</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="navigation.css">
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">
@@ -23,55 +24,26 @@
   </div>
   <div class="ember-wipe" id="ember-wipe" aria-hidden="true"><div class="ember-wipe-band"></div></div>
   <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header ember-header"><nav aria-label="Main navigation">
+      <a class="ember-wordmark" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
+      <div class="ember-links">
+        <a href="index.html" aria-current="page">Explore</a>
+        <a href="narrative.html">Narrative</a>
+        <a href="analytics.html">Conclusions</a>
+        <a href="resources.html">Resources</a>
+        <a href="about.html">About</a>
+      </div></nav></header>
   <div class="site site-wide">
     <img class="glow glow-upper" src="assets/upper-glow.svg" alt="" aria-hidden="true">
     <img class="glow glow-lower" src="assets/lower-glow.svg" alt="" aria-hidden="true">
-    <header class="site-header">
-      <nav aria-label="Main navigation">
-        <button class="menu-btn" id="menu-btn" type="button" aria-controls="side" aria-expanded="false" aria-label="Open the sidebar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-        <a class="brand" href="index.html"><img src="assets/flame.svg" alt="">Ember</a>
-        <div class="nav-links">
-          <a href="index.html" aria-current="page">Explore</a>
-          <a href="analytics.html">Conclusions</a>
-          <a href="resources.html">Resources</a>
-          <a href="narrative.html">Narrative</a>
-          <a href="about.html">About</a>
-        </div>
-      </nav>
-    </header>
-    <aside class="side" id="side" aria-label="Sidebar">
-      <p class="side-title" id="side-rank">Rank the collection by</p>
-      <ul class="side-group" aria-labelledby="side-rank">
-        <li><button type="button" data-sort="eng" aria-pressed="true">Engagement</button></li>
-        <li><button type="button" data-sort="views" aria-pressed="false">Views</button></li>
-        <li><button type="button" data-sort="likes" aria-pressed="false">Likes</button></li>
-        <li><button type="button" data-sort="comments" aria-pressed="false">Comments</button></li>
-      </ul>
-      <p class="side-title">Dig deeper</p>
-      <ul class="side-group">
-        <li><a href="#hitflop">Hit or flop? Play the game</a></li>
-        <li><a href="analytics.html#claim1">Do trailer views predict box office?</a></li>
-        <li><a href="analytics.html#claim2">Do likes and comments sell tickets?</a></li>
-        <li><a href="analytics.html#claim3">Overhyped vs. sleeper hits</a></li>
-        <li><a href="#trailer-search">Search the dataset</a></li>
-      </ul>
-      <p class="side-title">About the data</p>
-      <ul class="side-group">
-        <li><a href="about.html#engagement">How we rank engagement</a></li>
-        <li><a href="about.html#assumptions">Assumptions</a></li>
-        <li><a href="resources.html">Sources</a></li>
-      </ul>
-    </aside>
-    <div class="side-scrim" id="side-scrim" hidden></div>
+
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-heading">
           <p class="eyebrow">YouTube movie trailer analytics</p>
           <h1 id="hero-title">See what’s heating up</h1>
         </div>
-<p class="hero-description">Track how trailer length, genre, and audience engagement shape a movie’s buzz before it opens.</p>
+<p class="hero-description">For movie fans wondering whether a viral trailer sells tickets: rank the trailers, follow one film to the box office, then try calling a hit yourself.</p>
       </section>
 
       <section class="spiral" id="spiral" aria-labelledby="trending-title">
@@ -92,6 +64,8 @@
           </div>
         </div>
       </section>
+
+<section class="home-story content-width"><div><h2>Where did the views lead?</h2><p>Choose a trailer title above to follow that film, or start with Rampage. Compare its audience response with its ticket sales before you make your own call below.</p></div><a href="narrative.html">Follow a trailer →</a></section>
 
 <!-- ===================== HIT OR FLOP SECTION ===================== -->
       <style>
