@@ -251,6 +251,8 @@
     onScroll();
   }
   document.querySelectorAll('.sort-chips button').forEach(b => b.addEventListener('click', () => sortBy(b.dataset.sort)));
+  // Lets the guided tour (tour.js) re-rank the cards and read the trailer numbers.
+  window.emberSpiral = { sortBy: key => sortBy(key), collection: () => collection };
 
   // Grid search hands off to the dataset search further down the page.
   // Search: looks up trailer titles in the dataset. If the database can't be reached, the error shows

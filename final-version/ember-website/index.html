@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="navigation.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="tour.css">
 </head>
 <body>
   <div class="loader" id="loader" role="status" aria-live="polite">
@@ -44,7 +45,18 @@
           <p class="eyebrow">YouTube movie trailer analytics</p>
           <h1 id="hero-title">See what’s heating up</h1>
         </div>
-<p class="hero-description">For movie fans wondering whether a viral trailer sells tickets: rank the trailers, follow one film to the box office, then try calling a hit yourself.</p>
+        <div class="hero-intro">
+          <p class="hero-description">For movie fans who wonder whether a viral trailer sells tickets. Explore the most-watched trailers of 2017&ndash;18, see what those movies earned, and find out:</p>
+          <ul class="hero-questions">
+            <li><a href="analytics.html#claim1">Does trailer hype predict a hit?</a></li>
+            <li><a href="analytics.html#claim2">Do likes and comments sell tickets?</a></li>
+            <li><a href="analytics.html#claim3">Which movies beat their hype?</a></li>
+          </ul>
+          <div class="hero-actions">
+            <button type="button" class="tour-start" data-tour-start>Take the 1-minute tour</button>
+            <span class="hero-scroll">or scroll to explore &darr;</span>
+          </div>
+        </div>
       </section>
 
       <section class="spiral" id="spiral" aria-labelledby="trending-title">
@@ -66,7 +78,7 @@
         </div>
       </section>
 
-<section class="home-story content-width"><div><h2>Where did the views lead?</h2><p>Choose a trailer title above to follow that film, or start with Rampage. Compare its audience response with its ticket sales before you make your own call below.</p></div><a href="narrative.html">Follow a trailer →</a></section>
+<section class="home-story content-width"><div><h2>Where did the views lead?</h2><p>Choose a trailer title above to follow that film, or start with Rampage. Compare its audience response with its ticket sales before you make your own call below.</p></div><a href="narrative.html">Follow a trailer →</a><button type="button" class="tour-start" data-tour-start>Take the guided tour</button></section>
 
 <!-- ===================== HIT OR FLOP SECTION ===================== -->
       <style>
@@ -225,6 +237,7 @@
   <script src="popbox.js"></script>
   <script src="ranking-snapshot.js"></script>
   <script src="spiral.js"></script>
+  <script src="tour.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script>
     if (location.protocol === 'file:') {
